@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="{{ lang|default('th') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}จองสนามแบด{% endblock %} · สนามแบด ม.รังสิต</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏸</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('index') }}" title="สนามแบด ม.รังสิต">
+    <div class="brand-badge">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <circle cx="16" cy="25" r="5" fill="#f5c518"/>
+        <path d="M11.5 21 7 5M16 20V3M20.5 21 25 5" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M6 9h20" stroke="#fff" stroke-width="1.5" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-title">สนามแบด ม.รังสิต</span>
+      <span class="brand-sub">RSU BADMINTON</span>
+    </div>
+  </a>
+  {% if entered %}
+  <nav aria-label="เมนูหลัก">
+    {% for label, ep, _roles, _nav in nav if ep not in ('admin', 'students') %}
+      <a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep }}">
+        {% if ep == 'index' %}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        {% elif ep == 'schedule' %}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        {% elif ep == 'my_bookings' %}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        {% elif ep == 'profile' %}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        {% endif %}
+        <span>{{ label }}</span>
+      </a>
+    {% endfor %}
+    {% if role == 'admin' %}
+      <div class="nav-dropdown" id="admin-nav-dropdown">
+        <button type="button" class="nav-drop-btn {{ 'on' if request.endpoint in ('admin', 'students', 'analytics_page') }}" id="admin-nav-btn" aria-expanded="false" aria-haspopup="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>เมนูแอดมิน</span>
+          <svg class="nav-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="nav-drop-menu" id="admin-nav-menu" style="display:none">
+          <a href="{{ url_for('admin') }}" class="nav-drop-item {{ 'on' if request.endpoint == 'admin' }}">
+            <div>
+              <b>จัดการระบบ</b>
+              <small>รายการจอง คอร์ท ประกาศ</small>
+            </div>
+          </a>
+          <a href="{{ url_for('students') }}" class="nav-drop-item {{ 'on' if request.endpoint == 'students' }}">
+            <div>
+              <b>จัดการนักศึกษา</b>
+              <small>เพิ่มบัญชี รีเซ็ตรหัสผ่าน</small>
+            </div>
+          </a>
+          <a href="{{ url_for('analytics_page') }}" class="nav-drop-item {{ 'on' if request.endpoint == 'analytics_page' }}">
+            <div>
+              <b>แดชบอร์ดวิเคราะห์ข้อมูล</b>
+              <small>สถิติคอร์ท &amp; Peak Hours</small>
+            </div>
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </nav>
+  <div class="who">
+    {% if me %}
+      {% if role == 'admin' %}
+        <div class="notif-wrap" id="admin-notif-wrap" data-sig="{{ admin_notif_sig|default('') }}" data-cnt="{{ admin_active_cnt|default(0) }}">
+          <button type="button" class="notif-bell-btn" id="notif-bell-btn" aria-label="การแจ้งเตือนการจองสนาม" title="แจ้งเตือนรายการจองสนามล่าสุด">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            {% if admin_notifs %}
+              <span class="notif-badge" id="notif-badge">{{ admin_active_cnt if admin_active_cnt >0 else admin_notifs|length }}</span>
+            {% endif %}
+          </button>
+
+          <div class="notif-dropdown" id="notif-dropdown" style="display:none">
+            <div class="notif-head">
+              <div>
+                <b>แจ้งเตือนการจองสนาม</b>
+                <small>{{ admin_notifs|length }} ความเคลื่อนไหวล่าสุด</small>
+              </div>
+              <button type="button" class="notif-mark-btn" id="notif-mark-btn">✔ อ่านแล้ว</button>
+            </div>
+
+            <div class="notif-list">
+              {% for n in admin_notifs %}
+                <a href="{{ url_for('admin', date=n['booking_date']) }}" class="notif-item st-{{ n['status'] }}">
+                  <div class="notif-ico st-{{ n['status'] }}">
+                    {% if n['status'] == 'checked_in' %}✔{% elif n['status'] == 'booked' %}B{% elif n['status'] == 'cancelled' %}×{% else %}!{% endif %}
+                  </div>
+                  <div class="notif-body">
+                    <div class="notif-top-line">
+                      <b>{{ n['full_name'] }}</b>
+                      <span class="badge s-{{ n['status'] }}" style="font-size:.68rem;padding:.08rem .45rem">{{ STATUS_TH[n['status']] }}</span>
+                    </div>
+                    <div class="notif-desc">
+                      <b>{{ n['court_name'] }}</b> · วันที่ {{ n['booking_date']|thai }} ({{ '%02d'|format(n['start_hour']) }}:00 – {{ '%02d'|format(n['start_hour']+1) }}:00 น.)
+                    </div>
+                    <div class="notif-meta">
+                      <span>รหัส {{ n['student_id'] }}</span>
+                      <span>· {{ n['created_at'][11:16] if n['created_at']|length >= 16 else n['created_at'] }} น.</span>
+                    </div>
+                  </div>
+                </a>
+              {% else %}
+                <div class="notif-empty">ยังไม่มีความเคลื่อนไหวการจองสนาม</div>
+              {% endfor %}
+            </div>
+
+            <a href="{{ url_for('admin') }}" class="notif-foot">ดูรายการจองทั้งหมดในหน้าจัดการระบบ →</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <a class="user-chip" href="{{ url_for('profile') }}" title="ดูโปรไฟล์: {{ me['full_name'] }}">
+        <div class="user-avatar-circle r-{{ role }}">
+          {{ me['full_name'][:1] }}
+        </div>
+        <div class="user-meta">
+          <span class="user-name">{{ me['full_name'] }}</span>
+          <span class="user-role-tag r-{{ role }}">
+            {% if role == 'admin' %} {{ ROLE_TH[role] }}{% elif role == 'user' %} {{ ROLE_TH[role] }}{% else %} {{ ROLE_TH[role] }}{% endif %}
+          </span>
+        </div>
+      </a>
+      <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+        <button type="submit" class="btn-logout" title="ออกจากระบบ">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>ออกจากระบบ</span>
+        </button>
+      </form>
+    {% else %}
+      <span class="user-role-tag r-guest"> {{ ROLE_TH[role] }}</span>
+      <a class="btn-login-chip" href="{{ url_for('login') }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+          <polyline points="10 17 15 12 10 7"></polyline>
+          <line x1="15" y1="12" x2="3" y2="12"></line>
+        </svg>
+        <span>เข้าสู่ระบบ</span>
+      </a>
+    {% endif %}
+    <div class="lang-switch" role="group" aria-label="Language Switcher">
+      <a href="{{ url_for('set_lang', code='th') }}" class="{{ 'on' if lang != 'en' }}" title="ภาษาไทย">TH</a>
+      <a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if lang == 'en' }}" title="English">EN</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="who">
+    <div class="lang-switch" role="group" aria-label="Language Switcher">
+      <a href="{{ url_for('set_lang', code='th') }}" class="{{ 'on' if lang != 'en' }}" title="ภาษาไทย">TH</a>
+      <a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if lang == 'en' }}" title="English">EN</a>
+    </div>
+  </div>
+  {% endif %}
+</header>
+<main>
+  {% if announcement and announcement.active and announcement.text and request.endpoint in ('index', 'schedule', 'my_bookings') %}
+    <div class="announce-bar announce-{{ announcement.type }}" role="region" aria-label="ประกาศจากสนาม">
+      <div class="announce-content">
+        <span class="announce-badge">
+          {% if announcement.type == 'warn' %} แจ้งเตือนสำคัญ{% elif announcement.type == 'promo' %} กิจกรรมสนาม{% else %} ข่าวสารสนาม{% endif %}
+        </span>
+        <span class="announce-text">{{ announcement.text }}</span>
+      </div>
+      {% if role == 'admin' %}
+        <a href="{{ url_for('admin') }}#announcement-sec" class="announce-edit-link">แก้ไขประกาศ</a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% for cat, m in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ cat }}" role="status">{{ m }}</div>
+  {% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<footer>โครงงานรายวิชา DIT204-205 · ระบบจองสนามแบดมินตันออนไลน์ · มหาวิทยาลัยรังสิต</footer>
+
+<!-- Modal ยืนยันการยกเลิกการจอง (Custom Cancel Modal) -->
+<div id="cancel-modal" class="modal-backdrop" aria-hidden="true" style="display:none">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title">
+    <button type="button" class="modal-close" id="cancel-modal-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
+    <h2 id="cancel-modal-title" style="color:var(--red)">ยืนยันการยกเลิกการจอง</h2>
+    <p class="modal-sub">คุณต้องการยกเลิกรายการจองนี้ใช่หรือไม่?</p>
+
+    <div class="modal-card" id="cancel-modal-card">
+      <div class="modal-row">
+        <span class="modal-label">สนาม / คอร์ท</span>
+        <b class="modal-val" id="cancel-modal-court">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">วันที่</span>
+        <b class="modal-val" id="cancel-modal-date">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">ช่วงเวลา</span>
+        <b class="modal-val" id="cancel-modal-time" style="color:var(--red);font-size:1.05rem">-</b>
+      </div>
+    </div>
+
+    <div class="modal-note cancel-note">
+       <b>โปรดทราบ:</b>เมื่อยกเลิกแล้ว โควตาชั่วโมงของคุณจะถูกคืน และช่วงเวลานี้จะเปิดให้ผู้อื่นสามารถจองได้ทันที
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="cancel-modal-back-btn">ไม่ยกเลิก</button>
+      <button type="button" class="btn danger-solid" id="cancel-modal-confirm-btn">✔ ยืนยันการยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ยืนยันการดำเนินการทั่วไป (Universal Action Modal) -->
+<div id="action-modal" class="modal-backdrop" aria-hidden="true" style="display:none">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="action-modal-title">
+    <button type="button" class="modal-close" id="action-modal-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
+    <div class="modal-icon" id="action-modal-icon"></div>
+    <h2 id="action-modal-title">ยืนยันการดำเนินการ</h2>
+    <p class="modal-sub" id="action-modal-msg" style="font-size:1.02rem;color:var(--ink);margin:0 0 1.5rem;line-height:1.55">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="action-modal-cancel-btn">ยกเลิก</button>
+      <button type="button" class="btn" id="action-modal-confirm-btn">✔ ตกลง</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal บัตรเข้าสนามดิจิทัล + QR Code (Digital Booking Pass / E-Ticket) -->
+<div id="qr-pass-modal" class="modal-backdrop" aria-hidden="true" style="display:none">
+  <div class="modal-box qr-pass-box" role="dialog" aria-modal="true" aria-labelledby="qr-pass-title">
+    <button type="button" class="modal-close qr-close-light" id="qr-pass-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
+
+    <div class="qr-ticket">
+      <div class="qr-ticket-head">
+        <div class="qr-ticket-brand">
+          <span>RSU BADMINTON E-TICKET</span>
+          <span class="qr-status-pill" id="qr-pass-status">จองแล้ว</span>
+        </div>
+        <h2 id="qr-pass-title">บัตรเข้าสนามแบดมินตัน</h2>
+        <p class="qr-ticket-sub">มหาวิทยาลัยรังสิต · Rangsit University Sports Complex</p>
+      </div>
+
+      <div class="qr-ticket-cutout">
+        <span class="cut-l"></span>
+        <span class="cut-line"></span>
+        <span class="cut-r"></span>
+      </div>
+
+      <div class="qr-ticket-body">
+        <div class="qr-code-frame">
+          <div id="qr-pass-svg-wrap" class="qr-svg-wrap" aria-label="QR Code สำหรับเข้าสนาม"></div>
+          <div class="qr-ref-code" id="qr-pass-ref">RSU-0000</div>
+          <small class="muted">สแกน QR Code หรือเช็กอินด้วย GPS หน้าสนาม</small>
+        </div>
+
+        <div class="qr-info-grid">
+          <div class="qr-info-item">
+            <span class="qr-info-label">คอร์ทสนาม</span>
+            <b class="qr-info-val highlight" id="qr-pass-court">-</b>
+          </div>
+          <div class="qr-info-item">
+            <span class="qr-info-label">ช่วงเวลา</span>
+            <b class="qr-info-val highlight" id="qr-pass-time">-</b>
+          </div>
+          <div class="qr-info-item">
+            <span class="qr-info-label">วันที่เข้าเล่น</span>
+            <b class="qr-info-val" id="qr-pass-date">-</b>
+          </div>
+          <div class="qr-info-item">
+            <span class="qr-info-label">ผู้จองสนาม</span>
+            <b class="qr-info-val" id="qr-pass-user">-</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:1.1rem">
+      <button type="button" class="btn ghost" id="qr-pass-done-btn">ปิดหน้าต่าง</button>
+      <button type="button" class="btn" id="qr-pass-print-btn">พิมพ์ / บันทึกบัตร</button>
+    </div>
+  </div>
+</div>
+
+{% if login_welcome %}
+<div id="login-welcome-toast" class="lw-toast" role="status" aria-live="polite">
+  <div class="lw-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path class="lw-check-path" d="M5 13l4 4L19 7"/>
+    </svg>
+  </div>
+  <div class="lw-body">
+    <div class="lw-eyebrow">
+      {% if login_welcome.is_new %}ยืนยันรหัสนักศึกษา ม.รังสิต สำเร็จ{% else %}เข้าสู่ระบบสำเร็จ{% endif %}
+    </div>
+    <div class="lw-title">ยินดีต้อนรับ, {{ login_welcome.name }}</div>
+    <div class="lw-meta">
+      <span class="lw-role-badge">{{ login_welcome.role }}</span>
+      <span class="lw-sid">รหัส {{ login_welcome.sid }}</span>
+    </div>
+  </div>
+  <button type="button" class="lw-close" id="lw-close-btn" aria-label="ปิดการแจ้งเตือน">&times;</button>
+  <div class="lw-progress"><span></span></div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='i18n.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

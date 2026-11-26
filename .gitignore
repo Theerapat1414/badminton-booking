@@ -1,0 +1,29 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite Database
+*.db
+*.sqlite
+*.sqlite3
+booking.db*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Logs & OS / Editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

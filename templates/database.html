@@ -1,0 +1,24 @@
+{% extends"base.html" %}
+{% block title %}ฐานข้อมูล{% endblock %}
+{% block body %}
+<h1>ข้อมูลในฐานข้อมูล</h1>
+<p class="lead2">SQLite · ไฟล์ <code>booking.db</code> · {{ tables|length }} ตาราง
+  ({% for t in tables %}{{ t.name }}{{ ', ' if not loop.last }}{% endfor %})</p>
+{% for t in tables %}
+<section class="dbtable">
+  <h2><code>{{ t.name }}</code> <small>{{ t.count }} แถว · {{ t.desc }}</small></h2>
+  <details><summary>โครงสร้างตาราง (CREATE TABLE)</summary><pre>{{ t.sql }}</pre></details>
+  <div class="grid-wrap"><table class="tbl dense">
+    <thead><tr>{% for c in t.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in t.rows %}<tr>
+      {% for c in t.cols %}<td>{% if c == 'password_hash' %}<code>{{ r[c][:22] }}…</code>{% else %}{{ r[c] }}{% endif %}</td>{% endfor %}
+    </tr>{% else %}<tr><td colspan="{{ t.cols|length }}" class="empty">ยังไม่มีข้อมูล</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endfor %}
+<section class="dbtable">
+  <h2>ดัชนี (Index) ที่กันจองซ้ำ</h2>
+  {% for s in indexes %}<pre>{{ s }}</pre>{% endfor %}
+  <p class="muted">ดัชนีนี้ทำให้ฐานข้อมูลไม่ยอมให้มีการจองที่ยังใช้งานอยู่ซ้ำคอร์ท วัน และชั่วโมงเดียวกัน</p>
+</section>
+{% endblock %}

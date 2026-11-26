@@ -1,0 +1,208 @@
+{% extends"base.html" %}
+{% block title %}หน้าแรก{% endblock %}
+{% block body %}
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">
+      <span class="pulse-dot"></span>
+      <span>RSU SPORTS COMPLEX · ระบบจองคอร์ทออนไลน์</span>
+    </div>
+    <h1>สนามแบดว่างไหม<br><span class="hero-grad-text">เปิดดูก่อนเดินไป</span></h1>
+    <p class="lead">ระบบจองสนามแบดมินตันออนไลน์ มหาวิทยาลัยรังสิต เช็กตารางคอร์ทว่างแบบเรียลไทม์ จองล่วงหน้าได้สะดวกรวดเร็ว พร้อมรับบัตรเข้าสนามดิจิทัล (QR Pass) และเช็กอินอัตโนมัติด้วย GPS เมื่อถึงสนาม</p>
+
+    <div class="actions" style="margin-top:1.1rem">
+      <a class="btn hero-cta" href="{{ url_for('schedule') }}">ดูตารางสนามว่าง &amp; จองคอร์ท</a>
+      {% if not me %}
+        <a class="btn ghost" href="{{ url_for('login') }}">เข้าสู่ระบบ</a>
+      {% else %}
+        <a class="btn ghost" href="{{ url_for('my_bookings') }}">การจองของฉัน</a>
+      {% endif %}
+    </div>
+
+    <div class="hero-metrics">
+      <div class="h-metric">
+        <div>
+          <b>{{ open_courts }} คอร์ท</b>
+          <small>เปิดให้บริการวันนี้</small>
+        </div>
+      </div>
+      <div class="h-metric">
+        <div>
+          <b>{{ total - taken if total >= taken else 0 }} / {{ total }} ชม.</b>
+          <small>รอบเวลาว่างวันนี้</small>
+        </div>
+      </div>
+      <div class="h-metric">
+        <div>
+          <b>GPS &amp; QR</b>
+          <small>เช็กอินหน้าสนาม</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ภาพสนามแบดมินตันดีไซน์ใหม่พร้อมการ์ดลอย (Interactive Court Showcase) -->
+  <div class="court-showcase">
+    <div class="court-glow" aria-hidden="true"></div>
+
+    <!-- ป้ายลอยมุมซ้ายบน: สถานะสด -->
+    <div class="court-float float-top-left">
+      <span class="pulse-dot"></span>
+      <div>
+        <b>LIVE · เปิดให้บริการ</b>
+        <small>พร้อมจอง {{ open_courts }} คอร์ทมาตรฐาน</small>
+      </div>
+    </div>
+
+    <!-- ป้ายลอยมุมขวาล่าง: รอบว่าง -->
+    <div class="court-float float-bot-right">
+      <div>
+        <b>ว่าง {{ total - taken if total >= taken else 0 }} ช่องเวลา</b>
+        <small>รับบัตร QR Pass ทันที</small>
+      </div>
+    </div>
+
+    <svg class="court" viewBox="0 0 340 480" role="img" aria-label="ภาพจำลองสนามแบดมินตัน ม.รังสิต">
+      <defs>
+        <!-- พื้นสนามด้านนอก -->
+        <linearGradient id="arenaBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#092225"/>
+          <stop offset="100%" stop-color="#0d3538"/>
+        </linearGradient>
+        <!-- พื้นยางคอร์ทแบดมินตันสีเขียวมรกต -->
+        <linearGradient id="courtMat" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#158574"/>
+          <stop offset="50%" stop-color="#189683"/>
+          <stop offset="100%" stop-color="#117162"/>
+        </linearGradient>
+        <!-- แสงสปอตไลท์กลางคอร์ท -->
+        <radialGradient id="courtLight" cx="50%" cy="48%" r="55%">
+          <stop offset="0%" stop-color="#5eead4" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#0d2b2e" stop-opacity="0"/>
+        </radialGradient>
+        <!-- เส้นวิถีลูกแบดสีทอง -->
+        <linearGradient id="smashTrail" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#f5c518" stop-opacity="0"/>
+          <stop offset="55%" stop-color="#f5c518" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#fff3b0" stop-opacity="1"/>
+        </linearGradient>
+        <!-- เงาไม้แบดและลูกแบด -->
+        <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#051618" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+
+      <!-- กรอบสนามชั้นนอก (Arena Floor) -->
+      <rect width="340" height="480" rx="26" fill="url(#arenaBg)"/>
+      <rect x="6" y="6" width="328" height="468" rx="22" fill="none" stroke="#1e524e" stroke-width="1.5"/>
+
+      <!-- แผ่นพื้นคอร์ท (BWF Green Mat) -->
+      <rect x="22" y="22" width="296" height="436" rx="14" fill="url(#courtMat)" stroke="#23a995" stroke-width="1.5"/>
+      <rect x="22" y="22" width="296" height="436" rx="14" fill="url(#courtLight)"/>
+
+      <!-- ลายน้ำชื่อสนามบนพื้นคอร์ท -->
+      <text x="170" y="132" text-anchor="middle" fill="#ffffff" opacity="0.11" font-family="Kanit, sans-serif" font-weight="700" font-size="18" letter-spacing="3">RSU BADMINTON</text>
+      <text x="170" y="362" text-anchor="middle" fill="#ffffff" opacity="0.11" font-family="Kanit, sans-serif" font-weight="700" font-size="18" letter-spacing="3">COURT ARENA</text>
+
+      <!-- เส้นคอร์ทมาตรฐาน BWF -->
+      <g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.92">
+        <!-- กรอบนอกคอร์ทคู่ -->
+        <rect x="38" y="38" width="264" height="404" rx="2"/>
+        <!-- เส้นคอร์ทเดี่ยวซ้าย-ขวา -->
+        <path d="M60 38v404M280 38v404"/>
+        <!-- เส้นเสิร์ฟหลัง (Long Service Line for Doubles) -->
+        <path d="M38 64h264M38 416h264"/>
+        <!-- เส้นเสิร์ฟหน้า (Short Service Line) -->
+        <path d="M38 178h264M38 302h264"/>
+        <!-- เส้นแบ่งครึ่งซ้าย-ขวา (Center Line) -->
+        <path d="M170 38v140M170 302v140"/>
+      </g>
+
+      <!-- จุดเล็งเสิร์ฟกลางคอร์ท -->
+      <circle cx="170" cy="178" r="3.5" fill="#fff" opacity="0.85"/>
+      <circle cx="170" cy="302" r="3.5" fill="#fff" opacity="0.85"/>
+
+      <!-- เงาตาข่ายบนพื้นสนาม -->
+      <path d="M24 247h292" stroke="#062022" stroke-width="8" opacity="0.32" stroke-linecap="round"/>
+
+      <!-- ตาข่ายกลางสนาม (3D Net & Posts) -->
+      <g>
+        <!-- ตาข่ายถัก -->
+        <rect x="26" y="236" width="288" height="7" fill="#0d2b2e" opacity="0.75"/>
+        <path d="M26 239.5h288" stroke="#80cbc4" stroke-width="2" stroke-dasharray="3 3" opacity="0.7"/>
+        <!-- แถบผ้าขาวขอบบนตาข่าย (Net Tape) -->
+        <rect x="24" y="233" width="292" height="4.5" rx="2" fill="#ffffff"/>
+        <!-- เสาตาข่ายซ้าย-ขวา -->
+        <circle cx="24" cy="236" r="6" fill="#f5c518" stroke="#0d2b2e" stroke-width="2"/>
+        <circle cx="316" cy="236" r="6" fill="#f5c518" stroke="#0d2b2e" stroke-width="2"/>
+      </g>
+
+      <!-- ไม้แบดมินตันด้านล่างซ้าย (Racket Illustration) -->
+      <g transform="translate(95 365) rotate(-32)" filter="url(#dropShadow)" class="svg-racket">
+        <!-- ตะแกรงเอ็นไม้แบด -->
+        <ellipse cx="0" cy="-42" rx="26" ry="34" fill="#ffffff" fill-opacity="0.08"/>
+        <path d="M-16 -66v48M-8 -73v62M0 -75v66M8 -73v62M16 -66v48" stroke="#e2f5f0" stroke-width="0.9" opacity="0.65"/>
+        <path d="M-21 -58h42M-24 -48h48M-25 -38h50M-23 -28h46M-18 -18h36" stroke="#e2f5f0" stroke-width="0.9" opacity="0.65"/>
+        <!-- ขอบหัวไม้แบด -->
+        <ellipse cx="0" cy="-42" rx="26" ry="34" fill="none" stroke="#ffffff" stroke-width="4"/>
+        <ellipse cx="0" cy="-42" rx="26" ry="34" fill="none" stroke="#f5c518" stroke-width="1.6" stroke-dasharray="18 28"/>
+        <!-- ก้านไม้แบด (Shaft & T-Joint) -->
+        <path d="M-4 -8 L0 0 L4 -8" fill="none" stroke="#f5c518" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="0" y1="-7" x2="0" y2="34" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- ด้ามพันกริป (Handle) -->
+        <rect x="-4.5" y="32" width="9" height="28" rx="3" fill="#0d2b2e" stroke="#f5c518" stroke-width="1.5"/>
+        <path d="M-4 38l8 3M-4 45l8 3M-4 52l8 3" stroke="#f5c518" stroke-width="1.2" opacity="0.8"/>
+      </g>
+
+      <!-- เส้นวิถีตบลูกแบด (Golden Smash Trajectory Arc) -->
+      <path class="court-smash-arc" d="M115 335 Q 172 200 232 118" fill="none" stroke="url(#smashTrail)" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"/>
+
+      <!-- วงคลื่นจุดตกกระทบ (Target Ripple) -->
+      <circle class="court-ripple" cx="238" cy="108" r="24" fill="none" stroke="#f5c518" stroke-width="1.5" opacity="0.45"/>
+      <circle cx="238" cy="108" r="12" fill="#f5c518" opacity="0.18"/>
+
+      <!-- ลูกแบดมินตันสีทอง (Shuttlecock) -->
+      <g class="svg-shuttle" transform="translate(238 108) rotate(28)" filter="url(#dropShadow)">
+        <!-- ขนลูกแบด -->
+        <path d="M-13 -24 L-7 6 L7 6 L13 -24 Z" fill="#ffffff" fill-opacity="0.92"/>
+        <path d="M-8 6 L-14 -24 M-3 6 L-5 -25 M3 6 L5 -25 M8 6 L14 -24" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M-12 -14h24 M-10 -6h20" stroke="#94a3b8" stroke-width="1.4"/>
+        <!-- แถบคาดลูกแบด -->
+        <rect x="-7.5" y="4" width="15" height="3.5" rx="1.5" fill="#14796a"/>
+        <!-- หัวลูกแบดสีทอง -->
+        <circle cx="0" cy="13" r="9.5" fill="#f5c518" stroke="#ffffff" stroke-width="1.5"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="steps">
+  <div class="steps-head">
+    <h2>ขั้นตอนการใช้งานง่ายๆ 3 ขั้นตอน</h2>
+    <p class="muted">ออกแบบมาเพื่อให้นักศึกษาจองและเข้าใช้งานสนามได้อย่างสะดวกรวดเร็วและเป็นธรรม</p>
+  </div>
+  <ol>
+    <li>
+      <div class="step-top">
+        <span class="step-num">01</span>
+      </div>
+      <b>เลือกคอร์ทและช่วงเวลาที่ต้องการ</b>
+      <span>ดูตารางคอร์ทว่างล่วงหน้าได้ 7 วันแบบเรียลไทม์ พร้อมแสดงโควตาชั่วโมงคงเหลือของคุณในแต่ละวัน</span>
+    </li>
+    <li>
+      <div class="step-top">
+        <span class="step-num">02</span>
+      </div>
+      <b>กดยืนยันการจอง &amp; รับบัตร QR Pass</b>
+      <span>คลิกช่องเวลาที่ว่างเพื่อจองได้ทันที ระบบจะออกรหัสอ้างอิงและบัตรเข้าสนามดิจิทัล (E-Ticket) ให้โดยอัตโนมัติ</span>
+    </li>
+    <li>
+      <div class="step-top">
+        <span class="step-num">03</span>
+      </div>
+      <b>เช็กอินด้วย GPS เมื่อเดินทางถึงสนาม</b>
+      <span>กดเช็กอินภายใน 15 นาทีเมื่อถึงสนาม หากไม่มาเช็กอินตามเวลา ระบบจะคืนคอร์ทให้เพื่อนคนอื่นจองต่ออัตโนมัติ</span>
+    </li>
+  </ol>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends"base.html" %}
+{% block title %}บทบาทและสิทธิ์{% endblock %}
+{% block body %}
+<h1>บทบาทและสิทธิ์ (RBAC)</h1>
+<p class="you">ตอนนี้คุณเข้าใช้งานในฐานะ <b>{{ ROLE_TH[role] }}</b>คอลัมน์ของบทบาทนี้ถูกไฮไลต์ไว้ในตารางด้านล่าง</p>
+
+<h2>หน้าจอที่แต่ละบทบาทเข้าได้</h2>
+<div class="grid-wrap"><table class="tbl rbac">
+  <thead><tr><th>หน้าจอ</th>{% for r in ['guest', 'user', 'admin'] %}<th class="{{ 'me' if r == role }}">{{ ROLE_TH[r] }}</th>{% endfor %}<th>ลองเข้า</th></tr></thead>
+  <tbody>{% for label, ep, allowed, _n in pages %}
+    <tr><td>{{ label }}</td>
+      {% for r in ['guest', 'user', 'admin'] %}<td class="{{ 'me' if r == role }}">{{ '✔' if r in allowed else '✘' }}</td>{% endfor %}
+      <td><a href="{{ url_for(ep) }}">เปิดหน้านี้</a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+
+<h2>ฟังก์ชันที่ใช้งานได้</h2>
+<div class="grid-wrap"><table class="tbl rbac">
+  <thead><tr><th>ฟังก์ชัน</th>{% for r in ['guest', 'user', 'admin'] %}<th class="{{ 'me' if r == role }}">{{ ROLE_TH[r] }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in matrix %}
+    <tr><td>{{ row[0] }}</td>
+      {% for v in row[1:] %}<td class="{{ 'me' if ['guest','user','admin'][loop.index0] == role }}">
+        {% if v == 'y' %}✔{% elif v == 'n' %}✘{% else %}✔ <small>{{ v }}</small>{% endif %}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table></div>
+<p class="muted">ระบบตรวจสิทธิ์ที่ฝั่งเซิร์ฟเวอร์ทุกครั้ง ถ้าพิมพ์ที่อยู่หน้าที่ไม่มีสิทธิ์ จะได้หน้า “ไม่มีสิทธิ์เข้าหน้านี้” แทน</p>
+{% endblock %}

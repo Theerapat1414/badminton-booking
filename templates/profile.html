@@ -1,0 +1,160 @@
+{% extends"base.html" %}
+{% block title %}โปรไฟล์{% endblock %}
+{% block body %}
+<style>
+  /* สไตล์ของหน้านี้อยู่ในไฟล์นี้เอง */
+  .pf-head h1{font-size:clamp(1.7rem,3vw,2.3rem);margin:0 0 .2rem}
+  .pf-head p{margin:0 0 1.6rem;color:#587470}
+  .pf{display:grid;grid-template-columns:330px minmax(0,1fr);gap:2rem;align-items:start}
+
+  /* บัตรนักศึกษา */
+  .pf-card{background:#fff;border:1px solid #cfdcd8;border-radius:22px;overflow:hidden;position:sticky;top:76px;
+      box-shadow:0 30px 50px -36px rgba(13,43,46,.55)}
+  .pf-band{position:relative;height:118px;background:#0f6b5e}
+  .pf-band svg{position:absolute;inset:0;width:100%;height:100%}
+  .pf-hole{position:absolute;left:50%;top:12px;width:54px;height:10px;margin-left:-27px;border-radius:99px;background:rgba(13,43,46,.45)}
+  .pf-avatar{width:84px;height:84px;margin:-42px auto 0;position:relative;border-radius:50%;background:#f5c518;color:#0d2b2e;
+      border:5px solid #fff;display:grid;place-items:center;font:600 2.1rem Kanit,sans-serif}
+  .pf-id{padding:.8rem 1.6rem 0;text-align:center}
+  .pf-id h2{margin:.2rem 0 .5rem;font-size:1.3rem;line-height:1.35}
+  .pf-role{display:inline-block;padding:.12rem .8rem;border-radius:99px;font-size:.82rem;font-weight:600;background:#cdeae3;color:#0b4f45}
+  .pf-role.admin{background:#f5c518;color:#0d2b2e}
+  .pf-id dl{margin:1.1rem 0 0;text-align:left}
+  .pf-id dl div{padding:.6rem 0;border-top:1px solid #e1ebe8;display:flex;justify-content:space-between;gap:1rem}
+  .pf-id dt{color:#587470;font-size:.88rem}.pf-id dd{margin:0;font-weight:500;text-align:right}
+  .pf-foot{margin-top:.4rem;padding:1rem 1.6rem 1.4rem;background:#f4f8f7;text-align:center}
+  .pf-bar{height:38px;border-radius:3px;margin-bottom:.4rem;
+      background:repeating-linear-gradient(90deg,#0d2b2e 0 2px,transparent 2px 5px,#0d2b2e 5px 6px,transparent 6px 9px,#0d2b2e 9px 12px,transparent 12px 14px,#0d2b2e 14px 15px,transparent 15px 19px)}
+  .pf-foot code{letter-spacing:.25em;font-size:.88rem;color:#0d2b2e}
+
+  /* ฝั่งขวา */
+  .pf-main{display:grid;gap:1.4rem}
+  .pf-panel{background:#fff;border:1px solid #cfdcd8;border-radius:18px;padding:1.5rem clamp(1.1rem,3vw,1.8rem)}
+  .pf-panel h2{margin:0 0 1rem;font-size:1.15rem}
+  .pf-two{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+
+  .pf-meter{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#e6eeeb;margin:.2rem 0 1rem}
+  .pf-seg{display:block;height:100%}
+  .pf-checked_in{background:#14796a}.pf-booked{background:#7aa7d9}.pf-released{background:#f5c518}.pf-cancelled{background:#b7c4c0}
+  .pf-legend{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-size:.93rem}
+  .pf-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.45rem}
+  .pf-legend b{margin-left:.25rem}
+  .pf-rate{margin:0 0 1rem;padding:.7rem 1rem;border-radius:12px;background:#eaf5f2;color:#0b4f45}
+  .pf-rate b{font:600 1.3rem Kanit,sans-serif}
+  .pf-link{display:inline-block;padding:.45rem 1.1rem;border-radius:99px;border:2px solid #14796a;color:#0f5f53;font-weight:600;text-decoration:none}
+  .pf-link:hover{background:#e8f3f0}
+  .pf-empty{margin:0;color:#587470}
+
+  .pf-form{display:grid;gap:1rem;max-width:none}
+  .pf-form label{display:grid;gap:.35rem;font-weight:500;font-size:.95rem}
+  .pf-form input,.pf-form select{height:48px;padding:0 1rem;font-size:1rem;border:1.5px solid #c9d9d5;border-radius:12px;background:#f7faf9;color:#0d2b2e;width:100%}
+  .pf-form input:focus,.pf-form select:focus{outline:none;border-color:#14796a;background:#fff;box-shadow:0 0 0 4px #cdeae3}
+  .pf-btn{height:48px;padding:0 1.6rem;border-radius:12px;border:2px solid #14796a;background:#14796a;color:#fff;font:600 1rem"IBM Plex Sans Thai",sans-serif;cursor:pointer}
+  .pf-btn:hover{background:#0f5f53;border-color:#0f5f53}
+  .pf-btn.ghost{background:#fff;color:#0f5f53}.pf-btn.ghost:hover{background:#e8f3f0}
+  .pf-btn:focus-visible,.pf-link:focus-visible{outline:3px solid #f5c518;outline-offset:2px}
+  .pf-reg-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+  .pf-reg-head h2{margin:0}
+  .pf-verified{display:inline-flex;align-items:center;gap:.35rem;background:#e6f6f2;border:1px solid #a7dcd0;color:#0b5d4e;padding:.2rem .7rem;border-radius:99px;font-size:.78rem;font-weight:600}
+  .pf-reg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-bottom:1rem}
+  .pf-reg-item{background:#f6faf9;border:1px solid #dbe8e4;border-radius:12px;padding:.75rem 1rem}
+  .pf-reg-item small{display:block;color:#587470;font-size:.78rem;margin-bottom:.15rem}
+  .pf-reg-item b{font-size:.98rem;color:#0d2b2e}
+  .pf-reg-note{background:#f9fbfa;border-left:3.5px solid #14796a;padding:.65rem .95rem;border-radius:8px;font-size:.84rem;color:#46635f;line-height:1.5}
+  @media (max-width:980px){.pf{grid-template-columns:1fr}.pf-card{position:static;max-width:420px}.pf-two,.pf-reg-grid{grid-template-columns:1fr}}
+</style>
+
+<header class="pf-head">
+  <h1>โปรไฟล์ของฉัน</h1>
+  <p>บัตรประจำตัวนักศึกษาดิจิทัล สถิติการใช้สนาม และสิทธิ์การจองของคุณ</p>
+</header>
+
+<div class="pf">
+  <aside class="pf-card">
+    <div class="pf-band">
+      <svg viewBox="0 0 330 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#fff" stroke-width="2.5" opacity=".4">
+          <rect x="16" y="-30" width="298" height="160"/><path d="M16 30h298M165 -30v60M16 84h298M60 -30v160M270 -30v160"/>
+        </g>
+      </svg>
+      <span class="pf-hole"></span>
+    </div>
+    <div class="pf-avatar" aria-hidden="true">{{ me['full_name'][0] }}</div>
+    <div class="pf-id">
+      <h2>{{ me['full_name'] }}</h2>
+      <span class="pf-role {{ role }}">{{ ROLE_TH[role] }}</span>
+      <dl>
+        <div><dt>คณะ / สาขา</dt><dd>{{ me['faculty'] or 'ยังไม่ระบุ' }}</dd></div>
+        <div><dt>ชั้นปี</dt><dd>{% if me['year_level'] %}ปี {{ me['year_level'] }}{% else %}ยังไม่ระบุ{% endif %}</dd></div>
+        <div><dt>สร้างบัญชีเมื่อ</dt><dd>{{ me['created_at']|thai }}</dd></div>
+      </dl>
+    </div>
+    <div class="pf-foot">
+      <div class="pf-bar" aria-hidden="true"></div>
+      <code>{{ me['student_id'] }}</code>
+    </div>
+  </aside>
+
+  <div class="pf-main">
+    <section class="pf-panel">
+      <h2>สถิติการใช้สนาม</h2>
+      {% if total %}
+        <div class="pf-meter" role="img" aria-label="สัดส่วนสถานะการจองทั้งหมด {{ total }} ครั้ง">
+          {% for s in ['checked_in', 'booked', 'released', 'cancelled'] %}{% set n = stats.get(s, 0) %}
+            {% if n %}<span class="pf-seg pf-{{ s }}" data-w="{{ (n * 100 / total)|round(1) }}" title="{{ STATUS_TH[s] }} {{ n }}"></span>{% endif %}
+          {% endfor %}
+        </div>
+        <ul class="pf-legend">
+          {% for s in ['checked_in', 'booked', 'released', 'cancelled'] %}
+            <li><i class="pf-{{ s }}"></i>{{ STATUS_TH[s] }}<b>{{ stats.get(s, 0) }}</b></li>
+          {% endfor %}
+        </ul>
+        {% if rate is not none %}
+          <p class="pf-rate">อัตราการมาใช้สนามจริง <b>{{ rate }}%</b> <small>จองทั้งหมด {{ total }} ครั้ง</small></p>
+        {% endif %}
+        <a class="pf-link" href="{{ url_for('my_bookings') }}">ดูรายการจองทั้งหมด</a>
+      {% else %}
+        <p class="pf-empty">ยังไม่มีการจอง เริ่มจากเลือกช่องว่างในตารางสนาม</p>
+        <p><a class="pf-link" href="{{ url_for('schedule') }}">ไปที่ตารางสนามว่าง</a></p>
+      {% endif %}
+    </section>
+
+    <section class="pf-panel">
+      <div class="pf-reg-head">
+        <h2>ข้อมูลทะเบียน &amp; สิทธิ์การใช้งานสนาม</h2>
+        <span class="pf-verified">✔ ยืนยันจากฐานข้อมูลทะเบียน ม.รังสิต</span>
+      </div>
+
+      <div class="pf-reg-grid">
+        <div class="pf-reg-item">
+          <small>รหัสนักศึกษา / ชื่อผู้ใช้</small>
+          <b>{{ me['student_id'] }}</b>
+        </div>
+        <div class="pf-reg-item">
+          <small>คณะ / สาขาวิชา</small>
+          <b>{{ me['faculty'] or ('ผู้ดูแลระบบศูนย์กีฬา' if role == 'admin' else 'DIT') }}</b>
+        </div>
+        <div class="pf-reg-item">
+          <small>โควตาการจองสนามสูงสุด</small>
+          <b>{{ max_hours|default(2) }} ชั่วโมง / วัน</b>
+        </div>
+        <div class="pf-reg-item">
+          <small>เงื่อนไขการเช็กอิน GPS หน้าสนาม</small>
+          <b>ภายใน {{ checkin_window|default(15) }} นาทีหลังเริ่มรอบ</b>
+        </div>
+      </div>
+
+      <div class="pf-reg-note">
+         <b>หมายเหตุระบบทะเบียน:</b>ข้อมูลรหัสนักศึกษา ชื่อ-นามสกุล สาขาวิชา และชั้นปี อ้างอิงตามฐานข้อมูลของมหาวิทยาลัยโดยตรง หากต้องการแก้ไขข้อมูลกรุณาติดต่อผู้ดูแลระบบ (Admin)
+        {% if role == 'admin' %}
+          · <a href="{{ url_for('students') }}" style="font-weight:600;color:#0f5f53">ไปที่หน้าจัดการนักศึกษา →</a>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  // กำหนดความกว้างของแถบสถิติจากค่า data-w
+  document.querySelectorAll(".pf-seg[data-w]").forEach(function (e) { e.style.width = e.dataset.w +"%"; });
+</script>
+{% endblock %}

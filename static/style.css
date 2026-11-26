@@ -1,0 +1,2368 @@
+:root{
+  --ink:#0d2b2e;
+  --court:#14796a;
+  --court-d:#0f5f53;
+  --court-l:#e8f4f1;
+  --court-focus:#bfe6dc;
+  --mist:#eef3f1;
+  --paper:#fbfcfb;
+  --line:#c9d9d5;
+  --shuttle:#f5c518;
+  --shuttle-d:#dfb10e;
+  --red:#c9423f;
+  --red-t:#fdf1f0;
+  --muted:#587470;
+  --shadow-sm:0 2px 8px rgba(13,43,46,.06);
+  --shadow-md:0 6px 18px rgba(13,43,46,.08);
+  --radius-sm:8px;
+  --radius-md:14px;
+  --radius-lg:20px;
+}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:74px}
+body{
+  margin:0;
+  background:var(--mist);
+  color:var(--ink);
+  font:16px/1.65 "IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,h3{
+  font-family:Kanit,"IBM Plex Sans Thai",sans-serif;
+  font-weight:600;
+  line-height:1.25;
+  margin:0 0 .5em;
+  color:var(--ink);
+}
+h1{font-size:clamp(1.9rem,4vw,2.7rem)}
+h2{font-size:1.35rem;margin-top:1.8em}
+h3{font-size:1.1rem;margin-top:1.2em}
+
+a{color:var(--court-d);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.88em}
+small{color:var(--muted)}
+.muted{color:var(--muted)}
+
+:focus-visible{outline:3px solid var(--shuttle);outline-offset:2px}
+
+/* แถบบน (Header) */
+.top{
+  position:sticky;
+  top:0;
+  z-index:100;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.65rem 1.4rem;
+  align-items:center;
+  background:linear-gradient(135deg, #091e20 0%, #0d2b2e 55%, #103c37 100%);
+  color:#fff;
+  padding:.55rem clamp(1rem,3.5vw,2.8rem);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  box-shadow:0 4px 20px rgba(0,0,0,.22), 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  color:#fff;
+  text-decoration:none;
+  padding:.2rem 0;
+  transition:transform .2s ease;
+}
+.brand:hover{
+  text-decoration:none;
+  transform:translateY(-1px);
+}
+.brand-badge{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  height:38px;
+  background:linear-gradient(135deg, rgba(20,121,106,.45) 0%, rgba(13,43,46,.8) 100%);
+  border:1.5px solid rgba(245,197,24,.5);
+  border-radius:11px;
+  box-shadow:0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.2);
+  flex-shrink:0;
+  transition:all .2s ease;
+}
+.brand:hover .brand-badge{
+  border-color:var(--shuttle);
+  box-shadow:0 0 14px rgba(245,197,24,.4), inset 0 1px 0 rgba(255,255,255,.3);
+  transform:scale(1.05);
+}
+.brand-text{
+  display:flex;
+  flex-direction:column;
+  line-height:1.2;
+}
+.brand-title{
+  font-family:Kanit,"IBM Plex Sans Thai",sans-serif;
+  font-weight:600;
+  font-size:1.15rem;
+  letter-spacing:.2px;
+  color:#fff;
+}
+.brand-sub{
+  font-family:Kanit,"IBM Plex Sans Thai",sans-serif;
+  font-size:.65rem;
+  font-weight:500;
+  letter-spacing:1.5px;
+  color:#79b5aa;
+  text-transform:uppercase;
+}
+
+.top nav{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.35rem;
+  flex:1;
+  margin:0 .4rem;
+}
+.top nav a{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  color:#cfe3de;
+  text-decoration:none;
+  padding:.42rem .95rem;
+  border-radius:99px;
+  font-size:.92rem;
+  font-weight:500;
+  border:1px solid transparent;
+  transition:all .18s cubic-bezier(.4,0,.2,1);
+  white-space:nowrap;
+}
+.top nav a svg{
+  flex-shrink:0;
+  opacity:.8;
+  transition:transform .18s ease, opacity .18s ease;
+}
+.top nav a:hover{
+  background:rgba(255,255,255,.09);
+  color:#fff;
+  border-color:rgba(255,255,255,.12);
+  transform:translateY(-1px);
+}
+.top nav a:hover svg{
+  opacity:1;
+  transform:scale(1.08);
+}
+.top nav a.on{
+  background:linear-gradient(135deg, #168a79 0%, #0d5f53 100%);
+  color:#fff;
+  font-weight:600;
+  border-color:rgba(255,255,255,.22);
+  box-shadow:0 3px 12px rgba(20,121,106,.45), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.top nav a.on svg{
+  opacity:1;
+}
+.top nav a.nav-admin{
+  border-color:rgba(245,197,24,.38);
+  background:rgba(245,197,24,.09);
+  color:#ffe999;
+}
+.top nav a.nav-admin:hover{
+  background:rgba(245,197,24,.22);
+  border-color:var(--shuttle);
+  color:#fff;
+}
+.top nav a.nav-admin.on{
+  background:linear-gradient(135deg, var(--shuttle) 0%, var(--shuttle-d) 100%);
+  color:var(--ink);
+  border-color:#fff3b0;
+  box-shadow:0 3px 12px rgba(245,197,24,.4);
+}
+
+/* เมนูแทบ Dropdown สำหรับแอดมินบน Navbar */
+.nav-dropdown{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+}
+.nav-drop-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.42rem .95rem;
+  border-radius:99px;
+  font:inherit;
+  font-size:.92rem;
+  font-weight:600;
+  color:#ffe999;
+  background:rgba(245,197,24,.1);
+  border:1px solid rgba(245,197,24,.42);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:all .18s cubic-bezier(.4,0,.2,1);
+}
+.nav-drop-btn:hover,
+.nav-dropdown.open .nav-drop-btn{
+  background:rgba(245,197,24,.22);
+  border-color:var(--shuttle);
+  color:#fff;
+  transform:translateY(-1px);
+}
+.nav-drop-btn.on{
+  background:linear-gradient(135deg, var(--shuttle) 0%, var(--shuttle-d) 100%);
+  color:var(--ink);
+  border-color:#fff3b0;
+  box-shadow:0 3px 12px rgba(245,197,24,.4);
+}
+.nav-caret{
+  transition:transform .18s ease;
+}
+.nav-dropdown.open .nav-caret{
+  transform:rotate(180deg);
+}
+.nav-drop-menu{
+  position:absolute;
+  top:calc(100% + 10px);
+  left:0;
+  min-width:255px;
+  background:#fff;
+  border:1px solid #cbe0db;
+  border-radius:16px;
+  box-shadow:0 18px 42px -12px rgba(13,43,46,.32);
+  padding:.45rem;
+  z-index:260;
+  animation:notifPop .18s ease-out;
+}
+.top nav a.nav-drop-item{
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  padding:.62rem .8rem;
+  border-radius:11px;
+  color:var(--ink);
+  text-decoration:none;
+  border:1px solid transparent;
+  transition:all .15s ease;
+}
+.top nav a.nav-drop-item span{
+  font-size:1.15rem;
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  background:#eef6f4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.top nav a.nav-drop-item b{
+  display:block;
+  font-size:.9rem;
+  line-height:1.25;
+  color:var(--ink);
+}
+.top nav a.nav-drop-item small{
+  display:block;
+  font-size:.74rem;
+  color:var(--muted);
+  font-weight:400;
+}
+.top nav a.nav-drop-item:hover{
+  background:#f0f8f5;
+  border-color:#bfe0d8;
+  transform:none;
+  color:var(--ink);
+}
+.top nav a.nav-drop-item.on{
+  background:#e6f5f1;
+  border-color:#98cfc2;
+  box-shadow:none;
+  color:var(--ink);
+}
+.top nav a.nav-drop-item.on span{
+  background:var(--court);
+  color:#fff;
+}
+
+.who{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  margin-left:auto;
+}
+.user-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.65rem;
+  padding:.3rem .85rem .3rem .35rem;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:99px;
+  text-decoration:none;
+  transition:all .2s cubic-bezier(.4,0,.2,1);
+}
+.user-chip:hover{
+  text-decoration:none;
+  background:rgba(255,255,255,.12);
+  border-color:rgba(20,121,106,.5);
+  box-shadow:0 4px 14px rgba(0,0,0,.2);
+  transform:translateY(-1px);
+}
+.user-avatar-circle{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:.9rem;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+  flex-shrink:0;
+}
+.user-avatar-circle.r-user{
+  background:linear-gradient(135deg, #14796a 0%, #209988 100%);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.25);
+}
+.user-avatar-circle.r-admin{
+  background:linear-gradient(135deg, #dfb10e 0%, #f5c518 100%);
+  color:var(--ink);
+  border:1px solid rgba(255,255,255,.4);
+}
+.user-avatar-circle.r-guest{
+  background:linear-gradient(135deg, #587470 0%, #769b95 100%);
+  color:#fff;
+}
+.user-meta{
+  display:flex;
+  flex-direction:column;
+  line-height:1.2;
+}
+.user-name{
+  color:#fff;
+  font-weight:600;
+  font-size:.88rem;
+  white-space:nowrap;
+  max-width:180px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.user-role-tag{
+  font-size:.74rem;
+  font-weight:600;
+  border-radius:99px;
+  display:inline-block;
+  white-space:nowrap;
+  background:transparent;
+}
+.user-role-tag.r-user{
+  background:transparent;
+  color:#8ff0db;
+}
+.user-role-tag.r-admin{
+  background:transparent;
+  color:#ffd84d;
+}
+.user-role-tag.r-guest{
+  color:#e2eeeb;
+  padding:.22rem .75rem;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.16);
+}
+
+.logout-form{
+  margin:0;
+  display:inline-flex;
+}
+.btn-logout{
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  color:#cfe3de;
+  padding:.42rem .85rem;
+  border-radius:99px;
+  font:inherit;
+  font-size:.84rem;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .18s cubic-bezier(.4,0,.2,1);
+  text-decoration:none;
+}
+.btn-logout:hover{
+  background:rgba(201,66,63,.18);
+  border-color:rgba(201,66,63,.55);
+  color:#ff9694;
+  transform:translateY(-1px);
+  box-shadow:0 3px 10px rgba(201,66,63,.25);
+}
+.btn-logout svg{
+  stroke:currentColor;
+  transition:transform .18s ease;
+}
+.btn-logout:hover svg{
+  transform:translateX(2px);
+}
+
+.btn-login-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  background:linear-gradient(135deg, var(--shuttle) 0%, var(--shuttle-d) 100%);
+  color:var(--ink);
+  font-weight:600;
+  font-size:.86rem;
+  padding:.45rem .95rem;
+  border-radius:99px;
+  text-decoration:none;
+  box-shadow:0 2px 8px rgba(245,197,24,.3);
+  transition:all .18s ease;
+}
+.btn-login-chip:hover{
+  text-decoration:none;
+  filter:brightness(1.08);
+  box-shadow:0 4px 14px rgba(245,197,24,.45);
+  transform:translateY(-1px);
+}
+
+.who .uname{
+  color:#fff;
+  font-weight:500;
+  text-decoration:none;
+}
+.who .uname:hover{text-decoration:underline}
+
+.role{
+  padding:.18rem .75rem;
+  border-radius:99px;
+  font-weight:600;
+  font-size:.82rem;
+  background:#d9e7e3;
+  color:var(--ink);
+}
+.role.r-user{background:#bfe6dc;color:#0b5d44}
+.role.r-admin{background:var(--shuttle);color:var(--ink)}
+.role.r-guest{background:#d5e2df;color:#455a56}
+
+.link{
+  background:none;
+  border:0;
+  color:#cfe3de;
+  text-decoration:underline;
+  cursor:pointer;
+  font:inherit;
+  padding:0;
+}
+.link:hover{color:#fff}
+
+main{
+  max-width:1160px;
+  margin:0 auto;
+  padding:1.8rem clamp(1rem,4vw,2.2rem) 3.5rem;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:.85rem;
+  padding:1.5rem 1rem 2.5rem;
+  border-top:1px solid rgba(201,217,213,.5);
+}
+
+/* ปุ่ม / ฟอร์ม */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem;
+  border:2px solid var(--court);
+  background:var(--court);
+  color:#fff;
+  font:600 .95rem "IBM Plex Sans Thai",sans-serif;
+  padding:.55rem 1.3rem;
+  border-radius:99px;
+  text-decoration:none;
+  cursor:pointer;
+  transition:all .15s ease;
+  line-height:1.3;
+}
+.btn:hover{background:var(--court-d);border-color:var(--court-d);text-decoration:none;color:#fff}
+.btn.ghost{background:transparent;color:var(--court-d)}
+.btn.ghost:hover{background:#d7e8e3;color:var(--court-d)}
+.btn.yellow{background:var(--shuttle);border-color:var(--shuttle);color:var(--ink)}
+.btn.yellow:hover{background:var(--shuttle-d);border-color:var(--shuttle-d)}
+.btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn.sm{padding:.3rem .85rem;font-size:.85rem}
+.btn:disabled{opacity:.55;cursor:not-allowed;pointer-events:none}
+
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0;align-items:center}
+.form{display:grid;gap:1rem;max-width:480px}
+.form label{display:grid;gap:.35rem;font-weight:500;font-size:.95rem}
+
+input,select,textarea{
+  font:inherit;
+  padding:.6rem .85rem;
+  border:1.5px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  color:var(--ink);
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--court);
+  outline:none;
+  box-shadow:0 0 0 3px var(--court-focus);
+}
+.settings{max-width:680px}
+.inline{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.8rem}
+
+/* Flash Messages */
+.flash{
+  position:relative;
+  padding:.85rem 2.8rem .85rem 1.1rem;
+  border-radius:10px;
+  margin-bottom:1.2rem;
+  font-weight:500;
+  box-shadow:var(--shadow-sm);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.flash.ok{background:#d8f2e7;border-left:5px solid var(--court);color:#0a523d}
+.flash.err{background:var(--red-t);border-left:5px solid var(--red);color:#931d1a}
+.flash-close{
+  position:absolute;
+  right:.6rem;
+  top:50%;
+  transform:translateY(-50%);
+  background:none;
+  border:0;
+  font-size:1.4rem;
+  line-height:1;
+  color:inherit;
+  opacity:.6;
+  cursor:pointer;
+  padding:.2rem .4rem;
+}
+.flash-close:hover{opacity:1}
+
+/* การ์ดและกล่องข้อมูล */
+.card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:1.4rem clamp(1rem,3vw,1.6rem);
+  box-shadow:var(--shadow-sm);
+  margin-bottom:1.4rem;
+}
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:1rem;
+  margin:1.2rem 0;
+}
+.stat-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:1rem 1.2rem;
+  box-shadow:var(--shadow-sm);
+}
+.stat-card small{display:block;margin-bottom:.2rem;font-size:.85rem}
+.stat-card b{font:600 1.8rem Kanit,sans-serif;color:var(--court);line-height:1.2}
+
+/* หน้าแรก (Hero & Interactive Court Showcase) */
+.hero{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:2.6rem;
+  align-items:center;
+  padding:1.1rem 0 2.5rem;
+}
+.hero-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  background:#fff;
+  border:1px solid #c6ddd7;
+  color:var(--court-d);
+  padding:.32rem .85rem;
+  border-radius:99px;
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.4px;
+  margin-bottom:.85rem;
+  box-shadow:var(--shadow-sm);
+}
+.pulse-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#16a34a;
+  display:inline-block;
+  flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(22,163,74,.6);
+  animation:pulseGreen 2s infinite;
+}
+@keyframes pulseGreen{
+  0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}
+  70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}
+  100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}
+}
+.hero-grad-text{
+  background:linear-gradient(135deg, var(--court) 0%, #0d9488 60%, #0f5f53 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.lead{font-size:1.1rem;max-width:35em;line-height:1.68;color:#33524e}
+.lead2{color:var(--muted);margin-top:-.3rem}
+.hero-cta{
+  padding:.72rem 1.45rem;
+  font-size:1.02rem;
+  box-shadow:0 8px 20px -6px rgba(20,121,106,.45);
+}
+.hero-metrics{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.75rem;
+  margin-top:1.6rem;
+  max-width:520px;
+}
+.h-metric{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  background:#fff;
+  border:1px solid #d2e3df;
+  border-radius:14px;
+  padding:.65rem .85rem;
+  box-shadow:var(--shadow-sm);
+  transition:transform .2s ease, border-color .2s ease;
+}
+.h-metric:hover{
+  transform:translateY(-2px);
+  border-color:var(--court);
+}
+.hm-icon{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:var(--court-l);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.1rem;
+  flex-shrink:0;
+}
+.h-metric b{
+  display:block;
+  font-size:.94rem;
+  color:var(--ink);
+  line-height:1.2;
+}
+.h-metric small{
+  display:block;
+  font-size:.74rem;
+  color:var(--muted);
+}
+
+/* กรอบโชว์สนามแบดมินตันฝั่งขวา */
+.court-showcase{
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:1rem;
+}
+.court-glow{
+  position:absolute;
+  width:290px;
+  height:390px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(20,121,106,.26) 0%, rgba(245,197,24,.12) 55%, transparent 75%);
+  filter:blur(18px);
+  z-index:0;
+  pointer-events:none;
+}
+.court{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:330px;
+  justify-self:center;
+  border-radius:26px;
+  box-shadow:0 26px 55px -18px rgba(13,43,46,.52), 0 0 0 6px rgba(255,255,255,.75);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease;
+}
+.court-showcase:hover .court{
+  transform:translateY(-6px) rotate(-.6deg);
+  box-shadow:0 34px 65px -18px rgba(13,43,46,.6), 0 0 0 6px #ffffff;
+}
+.svg-shuttle{
+  animation:shuttleFloat 3.2s ease-in-out infinite;
+}
+.svg-racket{
+  transition:transform .4s ease;
+}
+.court-ripple{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:ripplePulse 2.4s ease-out infinite;
+}
+@keyframes shuttleFloat{
+  0%,100%{transform:translate(238px, 108px) rotate(28deg)}
+  50%{transform:translate(242px, 100px) rotate(24deg)}
+}
+@keyframes ripplePulse{
+  0%{transform:scale(.65);opacity:.65}
+  100%{transform:scale(1.35);opacity:0}
+}
+
+/* ป้ายลอยรอบสนาม (Floating Live Cards) */
+.court-float{
+  position:absolute;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border:1px solid #cbe0db;
+  padding:.55rem .9rem;
+  border-radius:14px;
+  box-shadow:0 12px 28px -8px rgba(13,43,46,.22);
+  line-height:1.25;
+  animation:floatBadge 4s ease-in-out infinite;
+}
+.court-float b{
+  display:block;
+  font-size:.82rem;
+  color:var(--ink);
+}
+.court-float small{
+  display:block;
+  font-size:.72rem;
+  color:var(--muted);
+}
+.float-emo{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  background:#fff6d6;
+  border:1px solid #f5d461;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1rem;
+}
+.float-top-left{
+  top:22px;
+  left:0;
+}
+.float-bot-right{
+  bottom:26px;
+  right:-4px;
+  animation-delay:1.8s;
+}
+@keyframes floatBadge{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+
+/* ขั้นตอนการใช้งาน 3 ขั้นตอน */
+.steps{margin-top:2.2rem}
+.steps-head{
+  margin-bottom:1.1rem;
+}
+.steps-head h2{
+  margin:0 0 .2rem;
+}
+.steps-head p{
+  margin:0;
+  font-size:.94rem;
+}
+.steps ol{
+  list-style:none;
+  padding:0;
+  margin:0;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1.25rem;
+}
+.steps li{
+  background:#fff;
+  border-radius:16px;
+  border:1px solid #d2e2de;
+  border-top:4px solid var(--court);
+  padding:1.3rem 1.35rem;
+  box-shadow:var(--shadow-sm);
+  transition:transform .22s ease, box-shadow .22s ease;
+}
+.steps li:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-md);
+}
+.step-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:.65rem;
+}
+.step-num{
+  font:700 1.65rem Kanit,sans-serif;
+  color:var(--court);
+  line-height:1;
+  background:var(--court-l);
+  padding:.25rem .65rem;
+  border-radius:10px;
+}
+.step-emo{
+  font-size:1.45rem;
+}
+.steps li b{display:block;margin-bottom:.35rem;font-size:1.05rem;color:var(--ink)}
+.steps li span{color:var(--muted);font-size:.91rem;line-height:1.55;display:block}
+
+/* หน้าตารางสนาม (Schedule Grid) */
+.days{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.2rem}
+.days a{
+  display:grid;
+  text-align:center;
+  padding:.45rem 1rem;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  text-decoration:none;
+  color:var(--ink);
+  font-weight:600;
+  line-height:1.3;
+  transition:all .15s ease;
+}
+.days a small{font-weight:400;font-size:.8rem}
+.days a:hover{border-color:var(--court);background:var(--court-l);text-decoration:none}
+.days a.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:var(--shadow-sm)}
+.days a.on small{color:#bcd}
+
+.grid-wrap{
+  overflow-x:auto;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:1.2rem;
+}
+.grid{
+  border-collapse:separate;
+  border-spacing:0;
+  min-width:1000px;
+  width:100%;
+  text-align:center;
+}
+.grid th,.grid td{
+  border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:0;
+  font-size:.84rem;
+  text-align:center;
+  vertical-align:middle;
+}
+.grid thead th{
+  background:var(--ink);
+  color:#fff;
+  font-weight:500;
+  padding:.6rem .3rem;
+  letter-spacing:.02em;
+  border-top:1px solid var(--line);
+}
+
+/* ล็อกคอลัมน์ชื่อคอร์ททางซ้ายเมื่อเลื่อนแนวนอน */
+.grid .cname{
+  text-align:left;
+  padding:.5rem .9rem;
+  background:var(--court);
+  color:#fff;
+  width:110px;
+  min-width:110px;
+  font-weight:600;
+  position:sticky;
+  left:0;
+  z-index:10;
+  box-shadow:2px 0 6px rgba(0,0,0,.08);
+  border-left:1px solid var(--line);
+}
+.grid thead th:first-child{
+  position:sticky;
+  left:0;
+  z-index:20;
+  box-shadow:2px 0 6px rgba(0,0,0,.15);
+  border-left:1px solid var(--line);
+}
+.grid .cname small{display:block;color:#cfe3de;font-weight:400;font-size:.78rem}
+
+/* ไฮไลต์ชั่วโมงปัจจุบันในตาราง */
+.grid th.current-hour{
+  background:var(--shuttle);
+  color:var(--ink);
+  font-weight:700;
+}
+.grid td.current-hour{
+  outline:2px solid var(--shuttle);
+  outline-offset:-2px;
+}
+
+/* ช่องตาราง (Cells) */
+.cell{
+  height:56px;
+  min-width:68px;
+  background:#fff;
+  text-align:center;
+  vertical-align:middle;
+  padding:0;
+  transition:background .15s ease;
+}
+
+/* ช่องว่าง: แสดงชัดเจน พร้อมปุ่มจองที่สัมผัสง่าย */
+.cell.free{
+  background:#fff;
+}
+.cell.free:hover{
+  background:#eef7f4;
+}
+.cell form.book-form{
+  height:100%;
+  width:100%;
+  display:block;
+  margin:0;
+}
+.cell form.book-form button{
+  width:100%;
+  height:56px;
+  border:0;
+  background:transparent;
+  color:var(--court-d);
+  font:600 .85rem "IBM Plex Sans Thai",sans-serif;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  transition:all .15s ease;
+  opacity:.85;
+  padding:0;
+}
+.cell form.book-form button::before{
+  content:"+ ";
+  font-weight:700;
+}
+.cell.free:hover button,.cell form.book-form button:focus-visible{
+  opacity:1;
+  background:#cdeee4;
+  color:#064e3b;
+  font-weight:700;
+}
+
+.guest-free-link{
+  display:flex;
+  width:100%;
+  height:56px;
+  align-items:center;
+  justify-content:center;
+  color:var(--court-d);
+  font-weight:600;
+  font-size:.85rem;
+  text-decoration:none;
+  opacity:.85;
+  padding:0;
+}
+.guest-free-link:hover{
+  opacity:1;
+  background:#cdeee4;
+  text-decoration:none;
+}
+
+.cell.booked{
+  background:var(--red-t);
+  color:var(--red);
+  font-weight:600;
+  text-align:center;
+  vertical-align:middle;
+  padding:.3rem .2rem;
+}
+.cell.booked.in-use{
+  background:#dcfce7;
+  color:#065f46;
+}
+.booked-info-btn{
+  width:100%;
+  height:56px;
+  border:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  padding:.2rem;
+  transition:all .15s ease;
+}
+.booked-info-btn:hover{
+  background:rgba(13,43,46,.07);
+}
+.cell.mine{
+  background:var(--ink);
+  color:var(--shuttle);
+  font-weight:600;
+  text-align:center;
+  vertical-align:middle;
+  padding:.3rem .2rem;
+}
+.cell.closed{
+  background:repeating-linear-gradient(45deg,#e3e9e7,#e3e9e7 6px,#f0f4f3 6px,#f0f4f3 12px);
+  color:var(--muted);
+  text-align:center;
+  vertical-align:middle;
+  padding:0;
+}
+.closed-cell-btn{
+  width:100%;
+  height:56px;
+  border:0;
+  background:transparent;
+  color:#4b635e;
+  font:inherit;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  padding:.2rem .25rem;
+  transition:all .15s ease;
+}
+.closed-cell-btn:hover{
+  background:rgba(245,197,24,.18);
+  color:var(--ink);
+}
+.closed-title{
+  font-weight:700;
+  font-size:.8rem;
+  line-height:1.15;
+}
+.closed-sub{
+  display:block;
+  max-width:68px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:.7rem!important;
+  color:#7c5800!important;
+  font-weight:500!important;
+}
+.cell.past{
+  background:#f4f7f6;
+  color:#9eb0ac;
+  text-align:center;
+  vertical-align:middle;
+}
+.cell small{
+  display:block;
+  font-weight:400;
+  color:inherit;
+  opacity:.85;
+  font-size:.76rem;
+  line-height:1.2;
+}
+
+/* คำอธิบายสัญลักษณ์ (Legend) */
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:1.2rem;
+  list-style:none;
+  padding:0;
+  color:var(--muted);
+  font-size:.9rem;
+  margin-top:1rem;
+}
+.sw{
+  display:inline-block;
+  width:15px;
+  height:15px;
+  margin-right:.45rem;
+  vertical-align:-2px;
+  border:1px solid var(--line);
+  border-radius:4px;
+}
+.sw.free{background:#fff;border-color:var(--court)}
+.sw.booked{background:var(--red-t);border-color:#f1c2be}
+.sw.in-use{background:#dcfce7;border-color:#86efac}
+.sw.mine{background:var(--ink);border-color:var(--ink)}
+.sw.closed{background:#e3e9e7}
+.sw.past{background:#f4f7f6}
+
+/* ตารางข้อมูลทั่วไป (Data Tables) */
+.tbl{
+  border-collapse:collapse;
+  width:100%;
+  background:#fff;
+  font-size:.93rem;
+}
+.tbl th,.tbl td{
+  padding:.65rem .9rem;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  vertical-align:middle;
+}
+.tbl thead th{
+  background:#e5f0ec;
+  font-weight:600;
+  position:sticky;
+  top:0;
+  color:var(--ink);
+}
+.tbl tr:hover td{background:#fafcfb}
+.tbl.dense th,.tbl.dense td{padding:.4rem .65rem;font-size:.85rem;white-space:nowrap}
+
+.rbac td,.rbac th{text-align:center}
+.rbac td:first-child,.rbac th:first-child{text-align:left}
+.rbac .me{background:#fff7d6;font-weight:600}
+.you{
+  background:#fff8db;
+  border-left:5px solid var(--shuttle);
+  padding:.75rem 1.1rem;
+  border-radius:8px;
+  margin-bottom:1.2rem;
+}
+
+/* ป้ายสถานะ (Badges) */
+.badge{
+  display:inline-block;
+  padding:.15rem .75rem;
+  border-radius:99px;
+  font-size:.82rem;
+  font-weight:600;
+  background:#e3e9e7;
+  color:#333;
+}
+.s-booked{background:#dbeafe;color:#1e40af}
+.s-checked_in{background:#d1fae5;color:#065f46}
+.s-cancelled{background:#f3f4f6;color:#6b7280}
+.s-released{background:#fef3c7;color:#92400e}
+
+/* การจองของฉัน & เช็กอิน */
+.booking-card{
+  background:#fff;
+  border:1.5px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:1.2rem 1.4rem;
+  margin-bottom:1rem;
+  box-shadow:var(--shadow-sm);
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:1rem;
+  align-items:center;
+}
+.booking-card.highlight{border-color:var(--court);box-shadow:0 0 0 2px var(--court-focus)}
+.booking-info h3{margin:0 0 .3rem;font-size:1.15rem}
+.booking-meta{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;color:var(--muted);font-size:.9rem}
+.booking-meta span{display:flex;align-items:center;gap:.3rem}
+.checkin{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  align-items:center;
+}
+.cres{
+  flex-basis:100%;
+  margin:.4rem 0 0;
+  font-weight:600;
+  font-size:.88rem;
+}
+.cres.ok{color:#065f46}
+.cres.no{color:var(--red)}
+
+/* คอร์ทในหน้า Admin */
+.courts-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:.9rem;
+  margin:1rem 0;
+}
+.court-chip{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:.6rem;
+  padding:.9rem 1.1rem;
+  background:#fff;
+  border:1.5px solid var(--court);
+  border-radius:12px;
+  box-shadow:var(--shadow-sm);
+}
+.court-chip.off{border-color:var(--line);background:#fafafa}
+.court-chip b{font-size:1.05rem}
+.court-chip span{color:var(--court-d);font-size:.88rem}
+.court-chip.off span{color:var(--red)}
+
+.search-box{
+  position:relative;
+  max-width:380px;
+  margin-bottom:1rem;
+}
+.search-box input{
+  width:100%;
+  padding-left:2.4rem;
+}
+.search-box svg{
+  position:absolute;
+  left:.8rem;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+}
+
+pre{
+  background:#fff;
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  padding:.9rem;
+  overflow-x:auto;
+}
+details{margin:.5rem 0 .9rem}
+summary{cursor:pointer;color:var(--court-d);font-weight:500}
+.empty{color:var(--muted);padding:1.4rem;text-align:center}
+.msg{max-width:580px;padding:3rem 0}
+
+/* Modal ยืนยันการจองสนาม (Custom Modal) */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(13,43,46,.55);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1.2rem;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .22s ease,visibility .22s ease;
+}
+.modal-backdrop.show{
+  opacity:1;
+  visibility:visible;
+}
+.modal-box{
+  background:#fff;
+  border-radius:22px;
+  box-shadow:0 30px 60px -15px rgba(13,43,46,.4);
+  width:100%;
+  max-width:440px;
+  padding:2rem 2.2rem;
+  position:relative;
+  text-align:center;
+  transform:scale(.92) translateY(12px);
+  transition:transform .24s cubic-bezier(0.16,1,0.3,1);
+  border:1.5px solid rgba(201,217,213,.8);
+}
+.modal-backdrop.show .modal-box{
+  transform:scale(1) translateY(0);
+}
+.modal-close{
+  position:absolute;
+  right:1.2rem;
+  top:1rem;
+  background:none;
+  border:none;
+  font-size:1.6rem;
+  color:var(--muted);
+  cursor:pointer;
+  line-height:1;
+  padding:.3rem .5rem;
+  border-radius:10px;
+  transition:all .15s ease;
+}
+.modal-close:hover{
+  color:var(--red);
+  background:var(--red-t);
+}
+.modal-icon{
+  width:64px;
+  height:64px;
+  margin:0 auto 1.1rem;
+  background:var(--court-l);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.2rem;
+  box-shadow:0 6px 16px rgba(20,121,106,.15);
+}
+.modal-box h2{
+  margin:0 0 .35rem;
+  font-size:1.45rem;
+  color:var(--ink);
+}
+.modal-sub{
+  margin:0 0 1.3rem;
+  color:var(--muted);
+  font-size:.92rem;
+}
+.modal-card{
+  background:#f6f9f8;
+  border:1.5px solid #d7e4e0;
+  border-radius:14px;
+  padding:1rem 1.25rem;
+  text-align:left;
+  margin-bottom:1.2rem;
+  display:grid;
+  gap:.65rem;
+}
+.modal-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  font-size:.95rem;
+}
+.modal-label{
+  color:var(--muted);
+  font-weight:500;
+  font-size:.9rem;
+}
+.modal-val{
+  color:var(--ink);
+  font-weight:600;
+  text-align:right;
+}
+.modal-note{
+  background:#eef8f5;
+  border-left:4px solid var(--court);
+  padding:.65rem .95rem;
+  border-radius:6px;
+  font-size:.85rem;
+  color:#065f46;
+  text-align:left;
+  margin-bottom:1.5rem;
+  line-height:1.45;
+}
+.modal-actions{
+  display:flex;
+  gap:.8rem;
+}
+.modal-actions button{
+  flex:1;
+  height:46px;
+  font-size:.95rem;
+}
+
+.modal-icon.cancel-icon{
+  background:var(--red-t);
+  color:var(--red);
+  box-shadow:0 6px 16px rgba(201,66,63,.15);
+}
+.modal-icon.warning-icon{
+  background:#fef3c7;
+  color:#b45309;
+  box-shadow:0 6px 16px rgba(180,83,9,.15);
+}
+.modal-icon.unlock-icon{
+  background:var(--court-l);
+  color:var(--court);
+  box-shadow:0 6px 16px rgba(20,121,106,.15);
+}
+.modal-note.cancel-note{
+  background:#fdf2f2;
+  border-left-color:var(--red);
+  color:#991b1b;
+}
+.btn.danger-solid{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+}
+.btn.danger-solid:hover{
+  background:#b03532;
+  border-color:#b03532;
+  color:#fff;
+}
+
+/* ============================================================================
+   1. แถบประกาศข่าวสารสนาม (Court Announcement Banner)
+   ============================================================================ */
+.announce-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding:.65rem 1.1rem;
+  border-radius:12px;
+  margin-bottom:1.25rem;
+  font-size:.92rem;
+  box-shadow:0 3px 10px rgba(13,43,46,.06);
+  border:1px solid transparent;
+}
+.announce-content{
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  flex-wrap:wrap;
+  flex:1;
+}
+.announce-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.18rem .65rem;
+  border-radius:99px;
+  font-weight:600;
+  font-size:.78rem;
+  white-space:nowrap;
+}
+.announce-text{
+  font-weight:500;
+}
+.announce-edit-link{
+  font-size:.8rem;
+  font-weight:600;
+  text-decoration:none;
+  padding:.22rem .65rem;
+  border-radius:99px;
+  background:rgba(255,255,255,.65);
+  color:var(--ink);
+  white-space:nowrap;
+}
+.announce-edit-link:hover{
+  background:#fff;
+  text-decoration:none;
+}
+.announce-info{
+  background:linear-gradient(135deg, #e6f6f2 0%, #d5efe9 100%);
+  border-color:#a5d8cc;
+  color:#09423a;
+}
+.announce-info .announce-badge{
+  background:var(--court);
+  color:#fff;
+}
+.announce-warn{
+  background:linear-gradient(135deg, #fef9e6 0%, #fdf0c4 100%);
+  border-color:#f2d272;
+  color:#5c4500;
+}
+.announce-warn .announce-badge{
+  background:var(--shuttle);
+  color:var(--ink);
+}
+.announce-promo{
+  background:linear-gradient(135deg, #fff0ef 0%, #fde2e0 100%);
+  border-color:#efb3af;
+  color:#6e1815;
+}
+.announce-promo .announce-badge{
+  background:var(--red);
+  color:#fff;
+}
+
+/* ============================================================================
+   2. โควตาจำกัดการจองต่อคนต่อวัน (Fair-Use Quota Indicator)
+   ============================================================================ */
+.quota-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.85rem;
+  background:#fff;
+  border:1.5px solid var(--line);
+  padding:.45rem 1rem;
+  border-radius:14px;
+  box-shadow:var(--shadow-sm);
+}
+.quota-pill.ok{
+  border-color:#9fd4c7;
+  background:linear-gradient(135deg, #ffffff 0%, #f1f9f7 100%);
+}
+.quota-pill.full{
+  border-color:#eba8a6;
+  background:linear-gradient(135deg, #fffafa 0%, #fdf1f0 100%);
+}
+.quota-info{
+  display:flex;
+  flex-direction:column;
+  line-height:1.25;
+}
+.quota-title{
+  font-size:.76rem;
+  color:var(--muted);
+  font-weight:600;
+}
+.quota-count{
+  font-size:.88rem;
+  color:var(--ink);
+}
+.quota-dots{
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+}
+.q-dot{
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  display:inline-block;
+  transition:transform .2s ease;
+}
+.q-dot.used{
+  background:var(--court);
+  box-shadow:0 0 0 3px rgba(20,121,106,.18);
+}
+.quota-pill.full .q-dot.used{
+  background:var(--red);
+  box-shadow:0 0 0 3px rgba(201,66,63,.18);
+}
+.q-dot.avail{
+  background:#e2ece9;
+  border:1.5px dashed #8eb2aa;
+}
+
+/* ============================================================================
+   3. บัตรเข้าสนามดิจิทัล + QR Code (Digital Booking Pass / E-Ticket)
+   ============================================================================ */
+.ref-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:.25rem;
+  font-family:ui-monospace,Consolas,monospace;
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--court-d);
+  background:#edf6f4;
+  border:1px solid #c5ded8;
+  padding:.12rem .55rem;
+  border-radius:6px;
+}
+.qr-pass-box{
+  max-width:410px;
+  padding:1.15rem;
+  background:#f4f8f6;
+}
+.qr-close-light{
+  top:.7rem;
+  right:.7rem;
+  background:rgba(255,255,255,.2);
+  color:#fff;
+  z-index:5;
+}
+.qr-close-light:hover{
+  background:rgba(255,255,255,.35);
+  color:#fff;
+}
+.qr-ticket{
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(13,43,46,.14);
+  border:1px solid #d5e3df;
+  text-align:center;
+}
+.qr-ticket-head{
+  background:linear-gradient(135deg, #091e20 0%, #0d2b2e 45%, #14796a 100%);
+  color:#fff;
+  padding:1.15rem 1.2rem 1rem;
+  text-align:left;
+}
+.qr-ticket-brand{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  font-size:.73rem;
+  font-weight:700;
+  letter-spacing:1.1px;
+  color:#8ff0db;
+  margin-bottom:.35rem;
+}
+.qr-status-pill{
+  background:var(--shuttle);
+  color:var(--ink);
+  padding:.12rem .6rem;
+  border-radius:99px;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:0;
+}
+.qr-ticket-head h2{
+  color:#fff;
+  font-size:1.25rem;
+  margin:0;
+}
+.qr-ticket-sub{
+  margin:.15rem 0 0;
+  font-size:.78rem;
+  color:#cfe3de;
+}
+.qr-ticket-cutout{
+  position:relative;
+  display:flex;
+  align-items:center;
+  height:22px;
+  background:#fff;
+}
+.qr-ticket-cutout .cut-line{
+  flex:1;
+  border-top:2px dashed #cbdcd7;
+  margin:0 14px;
+}
+.qr-ticket-cutout .cut-l,
+.qr-ticket-cutout .cut-r{
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#f4f8f6;
+  border:1px solid #d5e3df;
+  position:absolute;
+  top:1px;
+}
+.qr-ticket-cutout .cut-l{left:-11px}
+.qr-ticket-cutout .cut-r{right:-11px}
+.qr-ticket-body{
+  padding:.4rem 1.25rem 1.25rem;
+}
+.qr-code-frame{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.35rem;
+  margin-bottom:.9rem;
+}
+.qr-svg-wrap{
+  display:inline-flex;
+  padding:.45rem;
+  background:#fff;
+  border:2px solid #dce9e5;
+  border-radius:16px;
+  box-shadow:0 4px 14px rgba(13,43,46,.06);
+}
+.qr-ref-code{
+  font-family:ui-monospace,Consolas,monospace;
+  font-weight:700;
+  font-size:1.02rem;
+  letter-spacing:1.2px;
+  color:var(--ink);
+  background:#eef5f3;
+  padding:.18rem .8rem;
+  border-radius:99px;
+}
+.qr-info-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.65rem;
+  text-align:left;
+  background:#f7faf9;
+  padding:.85rem;
+  border-radius:12px;
+  border:1px solid #e1ece9;
+}
+.qr-info-item{
+  display:flex;
+  flex-direction:column;
+  gap:.1rem;
+}
+.qr-info-label{
+  font-size:.74rem;
+  color:var(--muted);
+  font-weight:500;
+}
+.qr-info-val{
+  font-size:.88rem;
+  color:var(--ink);
+  word-break:break-word;
+}
+.qr-info-val.highlight{
+  color:var(--court-d);
+  font-size:.95rem;
+}
+
+/* ============================================================================
+   4. แดชบอร์ดวิเคราะห์ข้อมูลการใช้งาน (Admin Analytics Dashboard)
+   ============================================================================ */
+.peak-badge{
+  background:linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+  border:1px solid #f5c518;
+  color:#5c4500;
+  padding:.4rem .9rem;
+  border-radius:99px;
+  font-size:.88rem;
+}
+.analytics-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.1rem;
+}
+.an-box{
+  background:var(--mist);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:1.1rem 1.2rem;
+}
+.an-box h3{
+  margin:0 0 .9rem;
+  font-size:1rem;
+  color:var(--ink);
+}
+.an-wide{
+  grid-column:1 / -1;
+}
+.bar-list{
+  display:grid;
+  gap:.75rem;
+}
+.bar-row{
+  display:grid;
+  gap:.28rem;
+}
+.bar-head{
+  display:flex;
+  justify-content:space-between;
+  font-size:.88rem;
+}
+.bar-track{
+  height:11px;
+  background:#dce8e4;
+  border-radius:99px;
+  overflow:hidden;
+}
+.bar-fill{
+  height:100%;
+  width:0;
+  border-radius:99px;
+  background:linear-gradient(90deg, var(--court) 0%, #26a69a 100%);
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.att-summary{
+  display:flex;
+  align-items:center;
+  gap:1.25rem;
+  flex-wrap:wrap;
+}
+.att-circle{
+  width:98px;
+  height:98px;
+  border-radius:50%;
+  background:linear-gradient(135deg, #0d2b2e 0%, var(--court) 100%);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 6px 16px rgba(20,121,106,.25);
+  flex-shrink:0;
+}
+.att-circle b{
+  font-family:Kanit,sans-serif;
+  font-size:1.5rem;
+  line-height:1.1;
+  color:var(--shuttle);
+}
+.att-circle small{
+  font-size:.7rem;
+  color:#d7ebe6;
+}
+.att-legend{
+  display:grid;
+  gap:.4rem;
+  font-size:.88rem;
+  flex:1;
+}
+.att-item{
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+}
+.att-item .dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  display:inline-block;
+}
+.dot.c-checked{background:#14796a}
+.dot.c-booked{background:#2b6cb0}
+.dot.c-released{background:#d97706}
+.dot.c-cancelled{background:#94a3b8}
+.att-note{
+  margin-top:.85rem;
+  padding-top:.65rem;
+  border-top:1px dashed var(--line);
+  font-size:.84rem;
+  color:var(--muted);
+}
+
+.hour-chart{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(38px, 1fr));
+  gap:.45rem;
+  align-items:end;
+  padding-top:.4rem;
+}
+.h-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.3rem;
+}
+.h-val{
+  font-size:.75rem;
+  font-weight:700;
+  color:var(--court-d);
+  min-height:1.1rem;
+}
+.h-track{
+  width:100%;
+  max-width:34px;
+  height:92px;
+  background:#dce8e4;
+  border-radius:8px;
+  display:flex;
+  align-items:flex-end;
+  padding:2px;
+  overflow:hidden;
+}
+.h-bar{
+  width:100%;
+  height:4%;
+  background:linear-gradient(180deg, #1e9c89 0%, var(--court-d) 100%);
+  border-radius:6px;
+  transition:height .5s cubic-bezier(.4,0,.2,1);
+}
+.h-bar.hot{
+  background:linear-gradient(180deg, var(--shuttle) 0%, #e09f00 100%);
+}
+.h-lbl{
+  font-size:.73rem;
+  color:var(--muted);
+  font-weight:600;
+}
+
+/* ============================================================================
+   5. กระดิ่งแจ้งเตือนผู้ดูแลระบบ (Admin Notification Bell & Dropdown)
+   ============================================================================ */
+.notif-wrap{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+}
+.notif-bell-btn{
+  position:relative;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:all .18s ease;
+}
+.notif-bell-btn:hover,
+.notif-bell-btn.active{
+  background:rgba(245,197,24,.18);
+  border-color:var(--shuttle);
+  color:var(--shuttle);
+  transform:translateY(-1px);
+}
+.notif-badge{
+  position:absolute;
+  top:-4px;
+  right:-4px;
+  min-width:19px;
+  height:19px;
+  padding:0 5px;
+  border-radius:99px;
+  background:#ef4444;
+  color:#fff;
+  font-size:.68rem;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #0d2b2e;
+  box-shadow:0 2px 6px rgba(239,68,68,.45);
+}
+.notif-dropdown{
+  position:absolute;
+  top:calc(100% + 10px);
+  right:0;
+  width:350px;
+  max-width:92vw;
+  background:#fff;
+  color:var(--ink);
+  border-radius:16px;
+  border:1px solid #cbe0db;
+  box-shadow:0 20px 45px -12px rgba(13,43,46,.32);
+  z-index:250;
+  overflow:hidden;
+  animation:notifPop .18s ease-out;
+}
+@keyframes notifPop{
+  from{opacity:0;transform:translateY(-6px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.notif-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:.8rem 1rem;
+  background:linear-gradient(135deg, #0d2b2e 0%, #124841 100%);
+  color:#fff;
+}
+.notif-head b{
+  display:block;
+  font-size:.9rem;
+}
+.notif-head small{
+  display:block;
+  color:#9fd4c7;
+  font-size:.73rem;
+}
+.notif-mark-btn{
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.1);
+  color:#fff;
+  font:600 .74rem "IBM Plex Sans Thai",sans-serif;
+  padding:.22rem .6rem;
+  border-radius:99px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.notif-mark-btn:hover{
+  background:var(--shuttle);
+  color:var(--ink);
+  border-color:var(--shuttle);
+}
+.notif-list{
+  max-height:330px;
+  overflow-y:auto;
+}
+.notif-item{
+  display:flex;
+  align-items:flex-start;
+  gap:.7rem;
+  padding:.7rem .95rem;
+  border-bottom:1px solid #edf4f2;
+  text-decoration:none;
+  color:var(--ink);
+  transition:background .15s ease;
+}
+.notif-item:hover{
+  background:#f1f9f7;
+  text-decoration:none;
+}
+.notif-ico{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:.95rem;
+  flex-shrink:0;
+  margin-top:.1rem;
+}
+.notif-ico.st-booked{background:#e0f2fe;color:#0369a1}
+.notif-ico.st-checked_in{background:#dcfce7;color:#15803d}
+.notif-ico.st-cancelled{background:#fee2e2;color:#b91c1c}
+.notif-ico.st-released{background:#fef3c7;color:#b45309}
+.notif-body{
+  flex:1;
+  min-width:0;
+  line-height:1.35;
+}
+.notif-top-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.4rem;
+  margin-bottom:.15rem;
+}
+.notif-top-line b{
+  font-size:.86rem;
+  color:var(--ink);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.notif-desc{
+  font-size:.8rem;
+  color:#2b4c47;
+}
+.notif-meta{
+  font-size:.72rem;
+  color:var(--muted);
+  margin-top:.15rem;
+}
+.notif-empty{
+  padding:1.6rem 1rem;
+  text-align:center;
+  color:var(--muted);
+  font-size:.86rem;
+}
+.notif-foot{
+  display:block;
+  text-align:center;
+  padding:.6rem;
+  background:#f5faf8;
+  color:var(--court-d);
+  font-size:.8rem;
+  font-weight:600;
+  text-decoration:none;
+  border-top:1px solid #dce9e5;
+}
+.notif-foot:hover{
+  background:#e6f4f0;
+  text-decoration:none;
+}
+
+/* สวิตช์สลับภาษา TH / EN */
+.lang-switch{
+  display:inline-flex;
+  align-items:center;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:99px;
+  padding:2px;
+  gap:2px;
+}
+.lang-switch a{
+  color:#cfe3de;
+  text-decoration:none;
+  font-size:.74rem;
+  font-weight:700;
+  padding:.22rem .55rem;
+  border-radius:99px;
+  line-height:1;
+  transition:all .16s ease;
+}
+.lang-switch a:hover{
+  color:#fff;
+  background:rgba(255,255,255,.1);
+  text-decoration:none;
+}
+.lang-switch a.on{
+  background:var(--shuttle);
+  color:var(--ink);
+  box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+
+/* นาฬิกาเรียลไทม์และตัวจับเวลาการเล่น */
+.live-clock-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.38rem;
+  background:#fff;
+  border:1px solid #c5dbd5;
+  color:var(--ink);
+  padding:.36rem .8rem;
+  border-radius:99px;
+  font-size:.86rem;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  box-shadow:var(--shadow-sm);
+}
+.play-timer{
+  display:inline-flex;
+  align-items:center;
+  gap:.32rem;
+  padding:.24rem .7rem;
+  border-radius:99px;
+  font-size:.78rem;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.play-timer.pt-waiting{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+.play-timer.pt-active{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.play-timer.pt-warn{background:#fef3c7;color:#b45309;border:1px solid #fcd34d;animation:timerPulse 1.5s infinite}
+.play-timer.pt-over{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.play-timer.pt-done{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+@keyframes timerPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.03)}
+}
+
+/* แถบเลือกดูวันย้อนหลัง */
+.days-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.8rem 1.2rem;
+  margin:.8rem 0 1.2rem;
+}
+.days-bar .days{
+  margin:0;
+}
+.day-picker-form{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid var(--line);
+  padding:.38rem .65rem;
+  border-radius:12px;
+  box-shadow:var(--shadow-sm);
+}
+.day-picker-form input[type="date"]{
+  padding:.28rem .55rem;
+  font-size:.86rem;
+  border-radius:8px;
+}
+.past-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.6rem;
+  background:#f8fafc;
+  border:1px solid #cbd5e1;
+  border-left:4px solid #64748b;
+  padding:.65rem 1rem;
+  border-radius:10px;
+  margin-bottom:1rem;
+  font-size:.9rem;
+  color:#334155;
+}
+
+/* แถบสลับหน้า Admin (กดง่าย ชัดเจน) */
+.admin-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.65rem;
+  margin:.2rem 0 1.4rem;
+  padding:.55rem;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow-sm);
+}
+.admin-tab{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.6rem 1.2rem;
+  border-radius:11px;
+  font-weight:600;
+  font-size:.95rem;
+  color:var(--ink);
+  background:#f4f8f7;
+  border:1.5px solid transparent;
+  text-decoration:none;
+  transition:all .18s ease;
+}
+.admin-tab:hover{
+  background:var(--court-l);
+  border-color:#9fd4c7;
+  color:var(--court-d);
+  text-decoration:none;
+  transform:translateY(-1px);
+}
+.admin-tab.on{
+  background:linear-gradient(135deg, var(--court) 0%, var(--court-d) 100%);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(20,121,106,.28);
+}
+.admin-tab.export{
+  margin-left:auto;
+  background:#fffbeb;
+  border-color:#f5d461;
+  color:#785600;
+}
+.admin-tab.export:hover{
+  background:#fef3c7;
+  border-color:var(--shuttle);
+}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .hero-metrics{grid-template-columns:1fr}
+  .court{max-width:270px}
+  .steps ol{grid-template-columns:1fr}
+  .booking-card{grid-template-columns:1fr}
+  .analytics-grid{grid-template-columns:1fr}
+  .announce-form-grid{grid-template-columns:1fr!important}
+  .top{padding:.55rem .9rem;gap:.55rem}
+  .brand-sub{display:none}
+  .brand-title{font-size:1.05rem}
+  .top nav{
+    order:3;
+    width:100%;
+    margin:.3rem 0 0;
+    overflow-x:auto;
+    padding-bottom:.3rem;
+    flex-wrap:nowrap;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{
+    flex-shrink:0;
+    padding:.35rem .75rem;
+    font-size:.85rem;
+  }
+  .who{margin-left:auto}
+  .user-chip{padding:.25rem .6rem .25rem .25rem}
+  .user-name{max-width:115px}
+  .btn-logout span{display:none}
+  .btn-logout{padding:.42rem .55rem}
+}
+
+/* Login Success Welcome Toast */
+.lw-toast{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  z-index:1200;
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  min-width:300px;
+  max-width:400px;
+  padding:.95rem 2.3rem 1.1rem 1rem;
+  background:rgba(255,255,255,.98);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(15,118,110,.22);
+  border-radius:16px;
+  box-shadow:0 18px 42px rgba(10,46,38,.16),0 4px 12px rgba(10,46,38,.08);
+  overflow:hidden;
+  animation:lwSlideIn .42s cubic-bezier(.16,1,.3,1) both;
+  transition:opacity .28s ease,transform .28s ease;
+}
+.lw-toast.is-hiding{
+  opacity:0;
+  transform:translateY(14px) scale(.97);
+  pointer-events:none;
+}
+.lw-icon{
+  flex-shrink:0;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#0f766e,#10b981);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  box-shadow:0 6px 14px rgba(16,185,129,.28);
+}
+.lw-icon svg{width:22px;height:22px}
+.lw-check-path{
+  stroke-dasharray:26;
+  stroke-dashoffset:26;
+  animation:lwCheckDraw .45s .18s ease-out forwards;
+}
+.lw-body{min-width:0;flex:1}
+.lw-eyebrow{
+  font-size:.73rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:#0f766e;
+  margin-bottom:.15rem;
+}
+.lw-title{
+  font-size:.98rem;
+  font-weight:700;
+  color:var(--ink);
+  line-height:1.3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.lw-meta{
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+  margin-top:.32rem;
+  flex-wrap:wrap;
+}
+.lw-role-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:.12rem .5rem;
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:700;
+  background:#e6f7f1;
+  color:#0a5c49;
+  border:1px solid rgba(15,118,110,.18);
+}
+.lw-sid{
+  font-size:.75rem;
+  color:var(--muted);
+  font-weight:500;
+}
+.lw-close{
+  position:absolute;
+  top:.55rem;
+  right:.6rem;
+  background:none;
+  border:0;
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  font-size:1.25rem;
+  line-height:1;
+  color:var(--muted);
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:background .15s,color .15s;
+}
+.lw-close:hover{background:#f1f5f9;color:var(--ink)}
+.lw-progress{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:3px;
+  background:rgba(15,118,110,.1);
+}
+.lw-progress span{
+  display:block;
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#0f766e,#10b981);
+  transform-origin:left center;
+  animation:lwProgress 4.5s linear forwards;
+}
+.lw-toast:hover .lw-progress span{animation-play-state:paused}
+@keyframes lwSlideIn{
+  from{opacity:0;transform:translateY(18px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes lwCheckDraw{
+  to{stroke-dashoffset:0}
+}
+@keyframes lwProgress{
+  from{transform:scaleX(1)}
+  to{transform:scaleX(0)}
+}
+@media (max-width:600px){
+  .lw-toast{
+    left:14px;
+    right:14px;
+    bottom:14px;
+    min-width:0;
+    max-width:none;
+  }
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

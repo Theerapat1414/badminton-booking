@@ -1,0 +1,292 @@
+{% extends"base.html" %}
+{% block title %}จัดการระบบ{% endblock %}
+{% block body %}
+<div class="actions" style="justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>จัดการระบบ</h1>
+    <p class="lead2">แผงควบคุมระบบ รายงานสถิติเชิงลึก และการตั้งค่าสนามสำหรับผู้ดูแลระบบ (Admin)</p>
+  </div>
+</div>
+
+<nav class="admin-tabs" aria-label="เมนูผู้ดูแลระบบ">
+  <a href="{{ url_for('admin') }}" class="admin-tab on">จัดการระบบ &amp; คอร์ท</a>
+  <a href="{{ url_for('students') }}" class="admin-tab">จัดการนักศึกษา</a>
+  <a href="{{ url_for('analytics_page') }}" class="admin-tab">แดชบอร์ดวิเคราะห์ข้อมูล</a>
+</nav>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <small>นักศึกษาที่ลงทะเบียน</small>
+    <b>{{ stats.users }}</b> <small style="display:inline">คน</small>
+  </div>
+  <div class="stat-card">
+    <small>การจองที่ใช้งานอยู่</small>
+    <b>{{ stats.active }}</b> <small style="display:inline">รายการ</small>
+  </div>
+  <div class="stat-card">
+    <small>ปล่อยสนามอัตโนมัติ (No-show)</small>
+    <b>{{ stats.released }}</b> <small style="display:inline">รายการ</small>
+  </div>
+  <div class="stat-card">
+    <small>คอร์ททั้งหมด</small>
+    <b>{{ courts|length }}</b> <small style="display:inline">คอร์ท</small>
+  </div>
+</div>
+
+<!-- 1. รายการจองทั้งหมดของวันที่เลือก -->
+<section class="card">
+  <div class="actions" style="justify-content:space-between;margin:0 0 1rem">
+    <h2 style="margin:0">รายการจองของวันที่ {{ d|thai }} ({{ bookings|length }} รายการ)</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+      <span class="live-clock-pill" title="เวลาปัจจุบันแบบเรียลไทม์"> <span class="live-clock">--:--:--</span></span>
+      <form method="get" class="inline" style="margin:0">
+        <input type="date" name="date" value="{{ d.isoformat() }}">
+        <button class="btn sm">ดูวันที่เลือก</button>
+      </form>
+    </div>
+  </div>
+
+  {% if not bookings %}
+    <p class="empty">ไม่มีการจองในวันที่เลือก</p>
+  {% else %}
+    <div class="grid-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>รหัสอ้างอิง</th>
+            <th>คอร์ท</th>
+            <th>เวลา</th>
+            <th>ผู้จอง</th>
+            <th>สถานะ</th>
+            <th>การดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td><code>{{ b|ref_code }}</code></td>
+            <td><b>{{ b['court_name'] }}</b></td>
+            <td>{{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น.</td>
+            <td>
+              <b>{{ b['student_id'] }}</b>
+              <small style="display:block">{{ b['full_name'] }}</small>
+            </td>
+            <td>
+              <span class="badge s-{{ b['status'] }}">{{ STATUS_TH[b['status']] }}</span>
+              {% if b['status'] == 'checked_in' %}
+                {% if b['checked_at'] %}
+                  <small style="display:block;color:#065f46;font-weight:600;margin-top:.2rem">เช็กอิน {{ b['checked_at'][11:16] }} น.</small>
+                {% endif %}
+                <div class="play-timer pt-active" data-date="{{ b['booking_date'] }}" data-hour="{{ b['start_hour'] }}" style="margin-top:.25rem">กำลังคำนวณ...</div>
+              {% elif b['status'] == 'booked' %}
+                <small style="display:block;color:var(--muted);margin-top:.15rem">รอเช็กอินเข้าสนาม</small>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+                <button type="button" class="btn sm ghost qr-trigger-btn"
+                        data-ref="{{ b|ref_code }}"
+                        data-court="{{ b['court_name'] }}"
+                        data-date="{{ d|thai }}"
+                        data-time="{{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น."
+                        data-status="{{ STATUS_TH[b['status']] }}"
+                        data-user="{{ b['full_name'] }} ({{ b['student_id'] }})">
+                   ดูบัตร
+                </button>
+                {% if b['status'] == 'booked' %}
+                  <form method="post" action="{{ url_for('admin_checkin', bid=b['id']) }}" style="margin:0">
+                    <input type="hidden" name="date" value="{{ d.isoformat() }}">
+                    <button class="btn sm" title="กดยืนยันเมื่อนักศึกษาแสดงบัตร QR Pass หน้าสนาม">✔ ยืนยันเข้าสนาม</button>
+                  </form>
+                  <form method="post" action="{{ url_for('cancel', bid=b['id']) }}" class="cancel-form"
+                        data-court="{{ b['court_name'] }}"
+                        data-date="{{ d|thai }}"
+                        data-time="{{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น."
+                        style="margin:0">
+                    <input type="hidden" name="from" value="admin">
+                    <input type="hidden" name="date" value="{{ d.isoformat() }}">
+                    <button class="btn sm danger">ยกเลิกแทนผู้จอง</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+<!-- 2. การจัดการคอร์ท -->
+<section class="card">
+  <div class="actions" style="justify-content:space-between;margin:0 0 1rem">
+    <h2 style="margin:0">การจัดการคอร์ท</h2>
+    <!-- ฟอร์มเพิ่มคอร์ท -->
+    <form method="post" action="{{ url_for('add_court') }}" class="inline" style="margin:0">
+      <input name="name" placeholder="ชื่อคอร์ทใหม่ เช่น คอร์ท 5" required style="padding:.4rem .8rem;font-size:.9rem">
+      <button class="btn sm yellow">+ เพิ่มคอร์ท</button>
+    </form>
+  </div>
+
+  <div class="courts-grid">
+    {% for c in courts %}
+      <div class="court-chip {{ 'off' if not c['is_open'] }}">
+        <div>
+          <b>{{ c['name'] }}</b>
+          <div><span>{{ 'เปิดให้บริการ' if c['is_open'] else 'ปิดให้บริการชั่วคราว' }}</span></div>
+        </div>
+        <div style="display:flex;gap:.4rem;align-items:center;margin-top:.4rem">
+          <form method="post" action="{{ url_for('toggle_court', cid=c['id']) }}" style="display:inline">
+            <input type="hidden" name="date" value="{{ d.isoformat() }}">
+            <button class="btn sm {% if c['is_open'] %}danger{% else %}ghost{% endif %}">
+              {{ 'ปิดคอร์ทนี้' if c['is_open'] else 'เปิดคอร์ทนี้' }}
+            </button>
+          </form>
+          <form method="post" action="{{ url_for('delete_court', cid=c['id']) }}" class="confirm-action"
+                data-title="ยืนยันการลบคอร์ท"
+                data-icon=""
+                data-type="danger"
+                data-btn="✔ ยืนยันลบคอร์ท"
+                data-confirm="คุณแน่ใจว่าต้องการลบ {{ c['name'] }} หรือไม่? (ลบได้เฉพาะคอร์ทที่ยังไม่มีประวัติการจอง)" style="display:inline">
+            <button class="btn sm ghost" style="color:var(--muted);border-color:transparent" title="ลบคอร์ท (เฉพาะที่ไม่มีประวัติการจอง)">ลบ</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 3. ปิดเฉพาะช่องเวลา -->
+<section class="card">
+  <h2 style="margin:0 0 .5rem">ปิดเฉพาะช่องเวลา (Maintenance / Event)</h2>
+  <p class="muted" style="margin:0 0 1rem">ใช้เมื่อต้องการปิดเฉพาะบางคอร์ทบางชั่วโมง เช่น ซ่อมบำรุงหรือจัดกิจกรรม คอร์ทและเวลาอื่นยังจองได้ตามปกติ</p>
+  
+  <form method="post" action="{{ url_for('block_slot') }}" class="inline" style="background:var(--mist);padding:1rem;border-radius:10px">
+    <label style="display:flex;align-items:center;gap:.4rem;font-size:.9rem;font-weight:500">
+      คอร์ท:
+      <select name="court_id" required>
+        {% for c in courts %}<option value="{{ c['id'] }}">{{ c['name'] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:flex;align-items:center;gap:.4rem;font-size:.9rem;font-weight:500">
+      วันที่:
+      <input type="date" name="date" value="{{ d.isoformat() }}" required>
+    </label>
+    <label style="display:flex;align-items:center;gap:.4rem;font-size:.9rem;font-weight:500">
+      ชั่วโมง:
+      <select name="hour">
+        {% for h in (hours if hours is defined else range(8, 21)) %}<option value="{{ h }}">{{ '%02d'|format(h) }}:00 - {{ '%02d'|format(h+1) }}:00 น.</option>{% endfor %}
+      </select>
+    </label>
+    <input name="reason" placeholder="เหตุผล (เช่น เปลี่ยนตาข่าย)" style="flex:1;min-width:180px">
+    <button class="btn sm danger">ปิดช่องนี้</button>
+  </form>
+
+  {% if blocked %}
+  <h3 style="margin:1.4rem 0 .6rem">ช่องเวลาที่ถูกปิดอยู่ในระบบ ({{ blocked|length }} รายการ)</h3>
+  <div class="grid-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>วันที่</th>
+          <th>คอร์ท</th>
+          <th>เวลา</th>
+          <th>เหตุผล</th>
+          <th>การดำเนินการ</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in blocked %}
+        <tr>
+          <td>{{ s['booking_date']|thai }}</td>
+          <td><b>{{ s['court_name'] }}</b></td>
+          <td>{{ '%02d'|format(s['start_hour']) }}:00 น.</td>
+          <td>{{ s['reason'] or '-' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('unblock_slot', sid=s['id']) }}" class="confirm-action"
+                  data-title="ยืนยันการเปิดช่องให้จอง"
+                  data-icon=""
+                  data-type="unlock"
+                  data-btn="✔ ยืนยันเปิดช่องเวลา"
+                  data-confirm="ต้องการเปิด {{ s['court_name'] }} วันที่ {{ s['booking_date']|thai }} เวลา {{ '%02d'|format(s['start_hour']) }}:00 น. ให้จองได้ตามปกติใช่หรือไม่?">
+              <button class="btn sm ghost">เปิดช่องให้จอง</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 4. ตั้งค่าแถบประกาศข่าวสารหน้าเว็บ (Court Announcement Banner) -->
+<section class="card" id="announcement-sec">
+  <div class="actions" style="justify-content:space-between;margin:0 0 .8rem">
+    <div>
+      <h2 style="margin:0">ตั้งค่าประกาศข่าวสารหน้าเว็บไซต์ (Announcement Banner)</h2>
+      <p class="muted" style="margin:.2rem 0 0;font-size:.9rem">แสดงข้อความแจ้งเตือนข่าวสาร การปิดซ่อมบำรุง หรือกิจกรรมแข่งขันที่ด้านบนของหน้าแรกและหน้าตารางสนาม</p>
+    </div>
+    <span class="badge {{ 's-checked_in' if announcement.active else 's-cancelled' }}">
+      {{ 'กำลังแสดงประกาศ' if announcement.active else 'ปิดการแสดงผล' }}
+    </span>
+  </div>
+
+  <form method="post" action="{{ url_for('save_announcement') }}" class="announce-form">
+    <div style="display:grid;grid-template-columns:180px 220px 1fr auto;gap:.8rem;align-items:end" class="announce-form-grid">
+      <label style="display:grid;gap:.35rem;font-size:.9rem;font-weight:600">
+        สถานะการแสดงผล
+        <select name="announcement_active">
+          <option value="1" {% if announcement.active %}selected{% endif %}>เปิดแสดงประกาศ</option>
+          <option value="0" {% if not announcement.active %}selected{% endif %}>ปิดซ่อนประกาศ</option>
+        </select>
+      </label>
+      <label style="display:grid;gap:.35rem;font-size:.9rem;font-weight:600">
+        รูปแบบป้ายประกาศ
+        <select name="announcement_type">
+          <option value="info" {% if announcement.type == 'info' %}selected{% endif %}>ข่าวสารทั่วไป (สีเขียว)</option>
+          <option value="warn" {% if announcement.type == 'warn' %}selected{% endif %}>แจ้งเตือน/ซ่อมบำรุง (สีเหลือง)</option>
+          <option value="promo" {% if announcement.type == 'promo' %}selected{% endif %}>กิจกรรมพิเศษ (สีแดงส้ม)</option>
+        </select>
+      </label>
+      <label style="display:grid;gap:.35rem;font-size:.9rem;font-weight:600">
+        ข้อความประกาศ
+        <input type="text" name="announcement_text" value="{{ announcement.text }}" placeholder="ระบุข้อความประกาศให้นักศึกษาทราบ..." maxlength="300" required>
+      </label>
+      <button type="submit" class="btn">บันทึกประกาศ</button>
+    </div>
+  </form>
+</section>
+
+<!-- 4. กติกาและพิกัดสนาม -->
+<section class="card">
+  <h2 style="margin:0 0 .5rem">กติกาและพิกัดสนาม</h2>
+  <p class="muted" style="margin:0 0 1.2rem">สามารถปรับเวลาเปิด-ปิดสนาม กฎการยกเลิก และพิกัด GPS สำหรับการเช็กอินได้ทันที</p>
+
+  <form method="post" action="{{ url_for('save_settings') }}" class="form settings">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem">
+      {% for key, val, desc in setting_rows %}
+        <label>
+          <span style="font-weight:600;font-size:.92rem">{{ desc }}</span>
+          {% if key in ('facility_lat', 'facility_lng') %}
+            <input type="number" step="0.000001" name="{{ key }}" id="set-{{ key }}" value="{{ val }}" required>
+          {% elif key in ('open_hour', 'close_hour') %}
+            <input type="number" min="0" max="24" name="{{ key }}" id="set-{{ key }}" value="{{ val }}" required>
+          {% else %}
+            <input type="number" min="0" name="{{ key }}" id="set-{{ key }}" value="{{ val }}" required>
+          {% endif %}
+        </label>
+      {% endfor %}
+    </div>
+
+    <div class="actions" style="margin-top:1.4rem">
+      <button class="btn">บันทึกการตั้งค่า</button>
+      <button type="button" class="btn ghost" id="use-my-location">ใช้ตำแหน่งปัจจุบันของฉันเป็นพิกัดสนาม</button>
+    </div>
+  </form>
+  <p class="muted" style="margin-top:1rem;font-size:.88rem">
+     <b>เทคนิคสาธิตนอกเวลาเปิดสนาม:</b>ตั้งเวลาเปิด = 0 และเวลาปิด = 24 จะสามารถจองช่วงเวลาปัจจุบันและทดสอบเช็กอินได้ทันที
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends"base.html" %}
+{% block title %}การจองของฉัน{% endblock %}
+{% block body %}
+<div class="actions" style="justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>การจองของฉัน</h1>
+    <p class="lead2">ดูรายการจองสนามของคุณ และเช็กอินด้วย GPS เมื่อเดินทางถึงสนาม</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+    <span class="live-clock-pill" title="เวลาปัจจุบันแบบเรียลไทม์"> <span class="live-clock">--:--:--</span></span>
+    <a class="btn" href="{{ url_for('schedule') }}">+ จองสนามเพิ่ม</a>
+  </div>
+</div>
+
+{% if not items %}
+  <div class="card empty">
+    <p style="font-size:1.1rem;margin:0 0 1rem">ยังไม่มีรายการจองสนาม</p>
+    <a class="btn" href="{{ url_for('schedule') }}">ไปที่ตารางสนามว่าง</a>
+  </div>
+{% else %}
+
+  {% if active_items %}
+    <h2>รายการจองปัจจุบัน / เร็วๆ นี้ ({{ active_items|length }} รายการ)</h2>
+    <div style="display:grid;gap:1rem;margin-bottom:2rem">
+      {% for it in active_items %}{% set b = it.b %}
+        <div class="booking-card {% if it.can_checkin %}highlight{% endif %}">
+          <div class="booking-info">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem">
+              <span class="badge s-{{ b['status'] }}">{{ STATUS_TH[b['status']] }}</span>
+              {% if it.is_today %}<span class="badge" style="background:var(--court-l);color:var(--court-d)">วันนี้</span>{% endif %}
+              <span class="ref-tag"> {{ b|ref_code }}</span>
+            </div>
+            <h3>{{ b['court_name'] }} · เวลา {{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น.</h3>
+            <div class="booking-meta">
+              <span>วันที่: <b>{{ b['booking_date']|thai }}</b></span>
+              <span>ช่วงเวลาเช็กอิน: <b>{{ it.checkin_from }} – {{ it.checkin_until }} น.</b></span>
+              {% if it.within_grace %}
+                <span style="color:#065f46">เพิ่งจอง (ยกเลิกได้ภายใน 5 นาทีแรก)</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div style="display:grid;gap:.6rem;justify-items:end">
+            {% if it.can_checkin %}
+              <div class="checkin" data-id="{{ b['id'] }}" data-url="{{ url_for('checkin', bid=b['id']) }}">
+                <div style="display:flex;flex-wrap:wrap;gap:.4rem;align-items:center">
+                  <button class="btn sm yellow" data-mode="real">เช็กอิน (GPS จริง)</button>
+                  {% if demo %}
+                    <button class="btn sm ghost" data-mode="sim_in" title="จำลองตำแหน่งว่าอยู่ในสนาม">จำลอง: ในสนาม</button>
+                    <button class="btn sm ghost" data-mode="sim_out" title="จำลองตำแหน่งว่าอยู่นอกสนาม">จำลอง: นอกสนาม</button>
+                  {% endif %}
+                </div>
+                <p class="cres" aria-live="polite"></p>
+                {% if it.remaining_min >0 %}
+                  <small style="color:var(--muted);width:100%;text-align:right">เหลือเวลาเช็กอินอีกประมาณ {{ it.remaining_min }} นาที</small>
+                {% endif %}
+              </div>
+            {% elif b['status'] == 'booked' %}
+              <div style="text-align:right">
+                <small class="muted">เปิดเช็กอินตั้งแต่ <b>{{ it.checkin_from }} น.</b></small>
+              </div>
+            {% elif b['status'] == 'checked_in' %}
+              <div style="text-align:right;display:grid;gap:.35rem;justify-items:end">
+                <span style="color:#065f46;font-weight:600">✔ เช็กอินเรียบร้อยแล้ว</span>
+                <div class="play-timer pt-active"
+                     data-date="{{ b['booking_date'] }}"
+                     data-hour="{{ b['start_hour'] }}">กำลังคำนวณเวลา...</div>
+              </div>
+            {% endif %}
+
+            <div style="display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;justify-content:flex-end">
+              <button type="button" class="btn sm qr-trigger-btn"
+                      data-ref="{{ b|ref_code }}"
+                      data-court="{{ b['court_name'] }}"
+                      data-date="{{ b['booking_date']|thai }}"
+                      data-time="{{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น."
+                      data-status="{{ STATUS_TH[b['status']] }}"
+                      data-user="{{ me['full_name'] }} ({{ me['student_id'] }})">
+                 บัตรเข้าสนาม (QR Pass)
+              </button>
+
+              {% if it.can_cancel %}
+                <form method="post" action="{{ url_for('cancel', bid=b['id']) }}" class="cancel-form"
+                      data-court="{{ b['court_name'] }}"
+                      data-date="{{ b['booking_date']|thai }}"
+                      data-time="{{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น."
+                      style="margin:0">
+                  <button class="btn sm danger">ยกเลิกการจอง</button>
+                </form>
+              {% elif b['status'] == 'booked' %}
+                <small class="muted">เลยเวลาที่อนุญาตให้ยกเลิกแล้ว</small>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if history_items %}
+    <h2>ประวัติการจองย้อนหลัง ({{ history_items|length }} รายการ)</h2>
+    <div class="grid-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>รหัสอ้างอิง</th>
+            <th>วันที่</th>
+            <th>คอร์ท</th>
+            <th>เวลา</th>
+            <th>สถานะ</th>
+            <th>เวลาที่ทำการจอง</th>
+            <th>บัตรการจอง</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for it in history_items %}{% set b = it.b %}
+          <tr>
+            <td><code>{{ b|ref_code }}</code></td>
+            <td>{{ b['booking_date']|thai }}</td>
+            <td><b>{{ b['court_name'] }}</b></td>
+            <td>{{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น.</td>
+            <td><span class="badge s-{{ b['status'] }}">{{ STATUS_TH[b['status']] }}</span></td>
+            <td><small class="muted">{{ b['created_at'] }}</small></td>
+            <td>
+              <button type="button" class="btn sm ghost qr-trigger-btn"
+                      data-ref="{{ b|ref_code }}"
+                      data-court="{{ b['court_name'] }}"
+                      data-date="{{ b['booking_date']|thai }}"
+                      data-time="{{ '%02d'|format(b['start_hour']) }}:00 – {{ '%02d'|format(b['start_hour'] + 1) }}:00 น."
+                      data-status="{{ STATUS_TH[b['status']] }}"
+                      data-user="{{ me['full_name'] }} ({{ me['student_id'] }})">
+                 ดูบัตร
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+{% endif %}
+{% endblock %}

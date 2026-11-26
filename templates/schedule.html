@@ -1,0 +1,290 @@
+{% extends"base.html" %}
+{% block title %}ตารางสนามว่าง{% endblock %}
+{% block body %}
+<div class="actions" style="justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>ตารางสนามว่าง</h1>
+    <p class="muted" style="margin-top:-.3rem">
+      วันที่ <b>{{ ds|thai }}</b>
+      {% if free_count is defined %} · ว่าง <b>{{ free_count }}</b>ช่อง · จองแล้ว <b>{{ booked_count }}</b>ช่อง{%
+      endif %}
+      {% if role == 'guest' %}
+      <br><span style="color:var(--court-d)">คุณเป็นผู้เยี่ยมชม สามารถดูตารางได้ หรือ <a
+          href="{{ url_for('login', next=url_for('schedule', date=ds)) }}">เข้าสู่ระบบเพื่อจองสนาม</a></span>
+      {% endif %}
+    </p>
+  </div>
+  {% if me %}
+  <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+    {% set quota_full = my_booked_hours >= max_hours %}
+    <div class="quota-pill {{ 'full' if quota_full else 'ok' }}" title="โควตาการจองสูงสุด {{ max_hours }} ชั่วโมงต่อคนต่อวัน">
+      <div class="quota-info">
+        <span class="quota-title">โควตาการจองของคุณ ({{ ds|thai }})</span>
+        <span class="quota-count">
+          ใช้ไปแล้ว <b>{{ my_booked_hours }} / {{ max_hours }}</b>ชั่วโมง
+          {% if quota_full %}· <b style="color:var(--red)">ครบสิทธิ์วันนี้</b>{% else %}· เหลือ <b>{{ max_hours - my_booked_hours }}</b>ชม.{% endif %}
+        </span>
+      </div>
+      <div class="quota-dots" aria-hidden="true">
+        {% for i in range(max_hours) %}
+          <span class="q-dot {{ 'used' if i < my_booked_hours else 'avail' }}"></span>
+        {% endfor %}
+      </div>
+    </div>
+    <a class="btn sm ghost" href="{{ url_for('my_bookings') }}">ดูการจองของฉัน</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="days-bar">
+  <nav class="days" aria-label="เลือกวัน">
+    {% for x in days %}
+    <a href="{{ url_for('schedule', date=x.isoformat()) }}" class="{{ 'on' if x == d }}">
+      <small>{{ x|wd }}{% if loop.first %} (วันนี้){% endif %}</small>
+      {{ x.day }}/{{ x.month }}
+    </a>
+    {% endfor %}
+  </nav>
+
+  <form method="get" class="day-picker-form" title="เลือกดูตารางวันย้อนหลังหรือล่วงหน้า">
+    <label for="pick-date" class="muted" style="font-size:.82rem;font-weight:600">ดูวันย้อนหลัง:</label>
+    <input type="date" id="pick-date" name="date" value="{{ ds }}" min="{{ min_date }}" max="{{ max_date }}">
+    <button type="submit" class="btn sm ghost">ดูวันที่เลือก</button>
+  </form>
+</div>
+
+{% if is_past_date %}
+  <div class="past-banner">
+    <span>กำลังดูข้อมูลย้อนหลังของวันที่ <b>{{ ds|thai }}</b>(ดูประวัติได้อย่างเดียว ไม่สามารถจองย้อนหลังได้)</span>
+    <a href="{{ url_for('schedule') }}" class="btn sm">กลับไปวันนี้ →</a>
+  </div>
+{% endif %}
+
+<div class="grid-wrap">
+  <table class="grid">
+    <thead>
+      <tr>
+        <th class="cname">คอร์ท</th>
+        {% for h in hours %}
+        <th class="{% if current_hour == h %}current-hour{% endif %}"
+          title="เวลา {{ '%02d'|format(h) }}:00 - {{ '%02d'|format(h+1) }}:00 น.">
+          {{ '%02d'|format(h) }}:00
+          {% if current_hour == h %}<small style="display:block;font-size:.7rem;color:var(--ink)">(ตอนนี้)</small>{%
+          endif %}
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in courts %}
+      <tr>
+        <th class="cname">
+          {{ c['name'] }}
+          {% if not c['is_open'] %}<small style="color:#ffd2d0">ปิดให้บริการ</small>{% endif %}
+        </th>
+        {% for h in hours %}
+        {% set cell = cells[c['id'] ~ '-' ~ h] %}
+        {% set is_checked = cell|length >2 and cell[2] == 'checked_in' %}
+        <td class="cell {{ cell[0] }} {% if is_checked and cell[0] == 'booked' %}in-use{% endif %} {% if current_hour == h %}current-hour{% endif %}">
+          {% if cell[0] == 'free' %}
+          {% if role in ('user', 'admin') %}
+          <form method="post" action="{{ url_for('book') }}" class="book-form" data-court="{{ c['name'] }}"
+            data-hour="{{ '%02d'|format(h) }}" data-date="{{ ds|thai }}">
+            <input type="hidden" name="court_id" value="{{ c['id'] }}">
+            <input type="hidden" name="hour" value="{{ h }}">
+            <input type="hidden" name="date" value="{{ ds }}">
+            <button type="submit" title="คลิกเพื่อจอง {{ c['name'] }} เวลา {{ '%02d'|format(h) }}:00 น.">จอง</button>
+          </form>
+          {% else %}
+          <a href="{{ url_for('login', next=url_for('schedule', date=ds)) }}" class="guest-free-link"
+            title="คลิกเพื่อเข้าสู่ระบบแล้วจอง">ว่าง</a>
+          {% endif %}
+        {% elif cell[0] == 'mine' %}
+          {% if is_checked %}
+            <div style="color:#7ee6d0">✔ เช็กอินแล้ว</div>
+            <small><a href="{{ url_for('my_bookings') }}" style="color:#cfe3de;text-decoration:underline">กำลังใช้สนาม</a></small>
+          {% else %}
+            <div>ของฉัน</div>
+            <small><a href="{{ url_for('my_bookings') }}" style="color:var(--shuttle);text-decoration:underline">ไปเช็กอิน →</a></small>
+          {% endif %}
+        {% elif cell[0] == 'booked' %}
+          {% set info = cell_info.get(c['id'] ~ '-' ~ h) if cell_info is defined else none %}
+          {% if info %}
+            <button type="button" class="booked-info-btn"
+                    data-ref="{{ info.ref }}"
+                    data-court="{{ c['name'] }}"
+                    data-date="{{ ds|thai }}"
+                    data-time="{{ '%02d'|format(h) }}:00 – {{ '%02d'|format(h+1) }}:00 น."
+                    data-sid="{{ info.sid }}"
+                    data-name="{{ info.name }}"
+                    data-faculty="{{ info.faculty }}"
+                    data-year="{{ info.year }}"
+                    data-status="{{ info.status }}"
+                    title="{{ info.name }} ({{ info.sid }}) — คลิกเพื่อดูรายละเอียดผู้จอง">
+              {% if is_checked %}
+                <div>✔ เข้าสนามแล้ว</div>
+              {% else %}
+                <div>จองแล้ว</div>
+              {% endif %}
+              <small>{{ cell[1] }}</small>
+            </button>
+          {% else %}
+            {% if is_checked %}
+              <div>✔ เข้าสนามแล้ว</div>
+              <small>กำลังใช้งาน</small>
+            {% else %}
+              <div>จองแล้ว</div>
+              <small>รอเช็กอิน</small>
+            {% endif %}
+          {% endif %}
+        {% elif cell[0] == 'closed' %}
+          <button type="button" class="closed-cell-btn"
+                  data-court="{{ c['name'] }}"
+                  data-date="{{ ds|thai }}"
+                  data-time="{{ '%02d'|format(h) }}:00 – {{ '%02d'|format(h+1) }}:00 น."
+                  data-reason="{{ cell[1] }}"
+                  title="สาเหตุการปิด: {{ cell[1] }} (คลิกเพื่อดูรายละเอียด)">
+            <span class="closed-title">ปิด</span>
+            {% if cell[1] %}<small class="closed-sub">{{ cell[1] }}</small>{% endif %}
+          </button>
+        {% else %}
+          <div>–</div>
+        {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<ul class="legend">
+  <li><i class="sw free"></i>ว่าง (กดเพื่อจอง)</li>
+  <li><i class="sw mine"></i>การจองของฉัน</li>
+  <li><i class="sw booked"></i>จองแล้ว (รอเช็กอิน)</li>
+  <li><i class="sw in-use"></i>เช็กอินเข้าใช้สนามแล้ว</li>
+  <li><i class="sw closed"></i>ปิดให้บริการ / งดใช้ (คลิกดูสาเหตุได้)</li>
+  <li><i class="sw past"></i>ช่วงเวลาที่ผ่านไปแล้ว</li>
+</ul>
+
+<!-- Modal ยืนยันการจองสนาม (Custom Modal) -->
+<div id="booking-modal" class="modal-backdrop" aria-hidden="true" style="display:none">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="modal-close" id="modal-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
+    <h2 id="modal-title">ยืนยันการจองสนาม</h2>
+    <p class="modal-sub">กรุณาตรวจสอบข้อมูลการจองของคุณก่อนยืนยัน</p>
+
+    <div class="modal-card">
+      <div class="modal-row">
+        <span class="modal-label">สนาม / คอร์ท</span>
+        <b class="modal-val" id="modal-court" style="color:var(--court);font-size:1.05rem">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">วันที่</span>
+        <b class="modal-val" id="modal-date">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">ช่วงเวลาเล่น</span>
+        <b class="modal-val" id="modal-time" style="color:var(--court-d);font-size:1.05rem">-</b>
+      </div>
+      {% if me %}
+      <div class="modal-row" style="border-top:1px dashed #d1e2dc;padding-top:.55rem;margin-top:.2rem">
+        <span class="modal-label">ผู้จอง</span>
+        <span class="modal-val" style="font-weight:500">{{ me['full_name'] }} <small style="display:block;color:var(--muted)">({{ me['student_id'] }})</small></span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="modal-note">
+       <b>คำแนะนำ:</b>กรุณาเช็กอินด้วย GPS เมื่อเดินทางถึงสนาม (สามารถกดยกเลิกได้ภายใน 5 นาทีแรกหลังการจอง)
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="modal-cancel-btn">ยกเลิก</button>
+      <button type="button" class="btn" id="modal-confirm-btn">✔ ยืนยันการจอง</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal แสดงสาเหตุการปิดคอร์ท/ช่วงเวลา (Closed Slot Info Modal) -->
+<div id="closed-modal" class="modal-backdrop" aria-hidden="true" style="display:none">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="closed-modal-title">
+    <button type="button" class="modal-close" id="closed-modal-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
+    <h2 id="closed-modal-title">ช่วงเวลานี้ปิดให้บริการ</h2>
+    <p class="modal-sub">รายละเอียดและสาเหตุการงดให้บริการของช่วงเวลานี้</p>
+
+    <div class="modal-card">
+      <div class="modal-row">
+        <span class="modal-label">สนาม / คอร์ท</span>
+        <b class="modal-val" id="closed-modal-court" style="color:var(--ink);font-size:1.02rem">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">วันที่</span>
+        <b class="modal-val" id="closed-modal-date">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">ช่วงเวลา</span>
+        <b class="modal-val" id="closed-modal-time">-</b>
+      </div>
+      <div class="modal-row" style="border-top:1px dashed #d1e2dc;padding-top:.55rem;margin-top:.2rem">
+        <span class="modal-label">สาเหตุการปิด</span>
+        <b class="modal-val" id="closed-modal-reason" style="color:#b45309;font-size:1.02rem">-</b>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn" id="closed-modal-ok-btn">รับทราบ</button>
+      {% if role == 'admin' %}
+        <a href="{{ url_for('admin', date=ds) }}" class="btn ghost" style="flex:1;height:46px">จัดการช่องเวลา</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Modal แสดงข้อมูลผู้จองสนามสำหรับ Admin (Booked Info Modal) -->
+<div id="booked-info-modal" class="modal-backdrop" aria-hidden="true" style="display:none">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="booked-info-title">
+    <button type="button" class="modal-close" id="booked-info-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
+    <h2 id="booked-info-title">ข้อมูลผู้จองสนาม</h2>
+    <p class="modal-sub">รายละเอียดนักศึกษาที่จองคอร์ทในช่วงเวลานี้</p>
+
+    <div class="modal-card">
+      <div class="modal-row">
+        <span class="modal-label">รหัสอ้างอิง</span>
+        <b class="modal-val" id="bi-ref" style="font-family:ui-monospace,Consolas,monospace;color:var(--court-d)">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">สนาม / คอร์ท</span>
+        <b class="modal-val" id="bi-court">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">วันที่ &amp; เวลา</span>
+        <b class="modal-val" id="bi-datetime">-</b>
+      </div>
+      <div class="modal-row" style="border-top:1px dashed #d1e2dc;padding-top:.55rem;margin-top:.2rem">
+        <span class="modal-label">รหัสนักศึกษา</span>
+        <b class="modal-val" id="bi-sid" style="color:var(--ink)">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">ชื่อ-นามสกุล</span>
+        <b class="modal-val" id="bi-name" style="color:var(--court);font-size:1.05rem">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">สาขาวิชา / ชั้นปี</span>
+        <b class="modal-val" id="bi-faculty">-</b>
+      </div>
+      <div class="modal-row">
+        <span class="modal-label">สถานะ</span>
+        <b class="modal-val" id="bi-status">-</b>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="booked-info-ok-btn">ปิดหน้าต่าง</button>
+      {% if role == 'admin' %}
+        <a href="{{ url_for('admin', date=ds) }}" class="btn" style="flex:1;height:46px">จัดการในหน้า Admin →</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

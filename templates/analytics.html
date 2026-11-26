@@ -1,0 +1,103 @@
+{% extends"base.html" %}
+{% block title %}แดชบอร์ดวิเคราะห์ข้อมูล{% endblock %}
+{% block body %}
+<div class="actions" style="justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>แดชบอร์ดวิเคราะห์ข้อมูลการใช้งาน (Analytics &amp; Insights)</h1>
+    <p class="lead2">สรุปสถิติความนิยมของคอร์ท ปริมาณการจองแยกตามช่วงเวลา (Peak Hours) และอัตราการเข้าใช้งานจริง</p>
+  </div>
+</div>
+
+<nav class="admin-tabs" aria-label="เมนูผู้ดูแลระบบ">
+  <a href="{{ url_for('admin') }}" class="admin-tab">จัดการระบบ &amp; คอร์ท</a>
+  <a href="{{ url_for('students') }}" class="admin-tab">จัดการนักศึกษา</a>
+  <a href="{{ url_for('analytics_page') }}" class="admin-tab on">แดชบอร์ดวิเคราะห์ข้อมูล</a>
+</nav>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <small>นักศึกษาที่ลงทะเบียน</small>
+    <b>{{ stats.users }}</b> <small style="display:inline">คน</small>
+  </div>
+  <div class="stat-card">
+    <small>การจองที่ใช้งานอยู่</small>
+    <b>{{ stats.active }}</b> <small style="display:inline">รายการ</small>
+  </div>
+  <div class="stat-card">
+    <small>ปล่อยสนามอัตโนมัติ (No-show)</small>
+    <b>{{ stats.released }}</b> <small style="display:inline">รายการ</small>
+  </div>
+  <div class="stat-card">
+    <small>คอร์ททั้งหมด</small>
+    <b>{{ courts_count }}</b> <small style="display:inline">คอร์ท</small>
+  </div>
+</div>
+
+<section class="card analytics-card">
+  <div class="actions" style="justify-content:space-between;margin:0 0 1.1rem">
+    <div>
+      <h2 style="margin:0">ภาพรวมการใช้งานสนามแบดมินตัน</h2>
+      <p class="muted" style="margin:.2rem 0 0;font-size:.9rem">วิเคราะห์ข้อมูลจากประวัติการจองและเช็กอินทั้งหมดในฐานข้อมูล</p>
+    </div>
+    <div class="peak-badge">
+       ช่วงเวลายอดนิยม: <b>{{ analytics.peak_hour }}</b>
+    </div>
+  </div>
+
+  <div class="analytics-grid">
+    <!-- กราฟที่ 1: ความนิยมแยกตามคอร์ท -->
+    <div class="an-box">
+      <h3>ความนิยมแต่ละคอร์ท (Popular Courts)</h3>
+      <div class="bar-list">
+        {% for c in analytics.courts %}
+          <div class="bar-row">
+            <div class="bar-head">
+              <b>{{ c.name }}</b>
+              <span>รวม <b>{{ c.total }}</b>ครั้ง <small class="muted">(ใช้งานอยู่ {{ c.active }})</small></span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill court-fill" data-w="{{ c.pct }}"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- กราฟที่ 2: สัดส่วนสถานะการจอง & อัตราเข้าเล่นจริง -->
+    <div class="an-box">
+      <h3>สัดส่วนสถานะ &amp; อัตราเข้าใช้งานจริง</h3>
+      <div class="att-summary">
+        <div class="att-circle">
+          <b>{{ analytics.attendance_rate }}%</b>
+          <small>อัตราเช็กอินจริง</small>
+        </div>
+        <div class="att-legend">
+          <div class="att-item"><span class="dot c-checked"></span>เช็กอินเข้าเล่นแล้ว: <b>{{ analytics.checked_in }}</b></div>
+          <div class="att-item"><span class="dot c-booked"></span>จองแล้ว (รอเล่น): <b>{{ analytics.booked }}</b></div>
+          <div class="att-item"><span class="dot c-released"></span>ไม่มาเช็กอิน (No-show): <b>{{ analytics.released }}</b></div>
+          <div class="att-item"><span class="dot c-cancelled"></span>ยกเลิกการจอง: <b>{{ analytics.cancelled }}</b></div>
+        </div>
+      </div>
+      <div class="att-note">
+        รวมรายการจองสะสมทั้งหมดในระบบ <b>{{ analytics.total_all }}</b>รายการ
+      </div>
+    </div>
+
+    <!-- กราฟที่ 3: ความหนาแน่นแต่ละช่วงเวลา (Peak Hours) -->
+    <div class="an-box an-wide">
+      <h3>ปริมาณการจองแยกตามช่วงเวลา (Peak Hours Distribution)</h3>
+      <div class="hour-chart">
+        {% for h in analytics.hours %}
+          <div class="h-col" title="เวลา {{ h.label }} น. : จอง {{ h.count }} ครั้ง">
+            <span class="h-val">{{ h.count if h.count >0 else '' }}</span>
+            <div class="h-track">
+              <div class="h-bar {{ 'hot' if h.pct >= 75 else '' }}" data-h="{{ h.pct if h.count >0 else 4 }}"></div>
+            </div>
+            <span class="h-lbl">{{ h.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
